@@ -55,7 +55,7 @@ ${catalog}`;
 }
 
 export async function handleChat(request: Request) {
-  const apiKey = process.env["GEMINI_API_KEY"];
+  const apiKey = (process.env["GEMINI_API_KEY"] || "").trim();
   if (!apiKey) return Response.json({ error: "AI assistant is not configured" }, { status: 500 });
 
   let messages: UIMessage[];
@@ -80,17 +80,15 @@ export async function handleChat(request: Request) {
   });
 
   try {
-    const res = await fetch(
-      `https://googleapis.com{MODEL}:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instructions }] },
-          contents,
-        }),
-      }
-    );
+    const url = `https://googleapis.com{MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: instructions }] },
+        contents,
+      }),
+    });
 
     const data = await res.json();
     if (!res.ok) {
