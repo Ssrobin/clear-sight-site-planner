@@ -1,10 +1,8 @@
-import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { type UIMessage } from "ai";
 import type { Database } from "@/integrations/supabase/types";
 
-const GEMINI_BASE_URL = "https://googleapis.com";
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-2.0-flash";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -70,25 +68,60 @@ export async function handleChat(request: Request) {
   }
 
   const instructions = await buildInstructions();
-  const provider = createOpenAI({
-    baseURL: GEMINI_BASE_URL,
-    apiKey,
+
+  const contents = messages.map((m) => {
+    const text = m.parts
+      ? m.parts.filter((p): p is { type: "text"; text: string } => p.type === "text").map((p) => p.text).join("\n")
+      : String((m as unknown as { content?: string }).content ?? "");
+    return {
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: text || "Hello" }],
+    };
   });
 
-  const result = streamText({
-    model: provider.chat(MODEL),
-    system: instructions,
-    messages: await convertToModelMessages(messages),
-    abortSignal: request.signal,
-  });
+  try {
+    const res = await fetch(
+      `https://googleapis.com{MODEL}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instructions }] },
+          contents,
+        }),
+      }
+    );
 
-  return result.toUIMessageStreamResponse({
-    originalMessages: messages,
-    onError: (error) => {
-      console.error("assistant stream error", error);
-      const status = (error as { statusCode?: number })?.statusCode;
-      if (status === 429) return "Too many questions right now — please wait a moment and try again.";
-      return "Sorry, something went wrong. Please try again.";
-    },
-  });
+    const data = await res.json();
+    if (!res.ok) {
+      console.error("Gemini API error:", JSON.stringify(data));
+      return Response.json({ error: data?.error?.message || "Gemini API error" }, { status: res.status });
+    }
+
+    const replyText =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      "Sorry, I could not generate a response.";
+
+    const msgId = `msg_${Date.now()}`;
+    const textId = `txt_${Date.now()}`;
+    const sse = [
+      `data: ${JSON.stringify({ type: "start", messageId: msgId })}\n\n`,
+      `data: ${JSON.stringify({ type: "text-start", id: textId })}\n\n`,
+      `data: ${JSON.stringify({ type: "text-delta", id: textId, delta: replyText })}\n\n`,
+      `data: ${JSON.stringify({ type: "text-end", id: textId })}\n\n`,
+      `data: ${JSON.stringify({ type: "finish", finishReason: "stop" })}\n\n`,
+      `data: [DONE]\n\n`,
+    ].join("");
+
+    return new Response(sse, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
+    });
+  } catch (err) {
+    console.error("assistant error:", err);
+    return Response.json({ error: "Sorry, something went wrong." }, { status: 500 });
+  }
 }
