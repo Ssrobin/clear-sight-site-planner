@@ -97,7 +97,7 @@ export async function handleChat(request: Request) {
     }
 
     const replyText =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      data?.candidates?.?.content?.parts?.?.text ||
       "Sorry, I could not generate a response.";
 
     const msgId = `msg_${Date.now()}`;
@@ -113,9 +113,9 @@ export async function handleChat(request: Request) {
 
     return new Response(sse, {
       headers: {
-        "Content-Type": "text/event-stream",
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "x-vercel-ai-ui-message-stream": "v1",
         "Cache-Control": "no-cache",
-        Connection: "keep-alive",
       },
     });
   } catch (err) {
