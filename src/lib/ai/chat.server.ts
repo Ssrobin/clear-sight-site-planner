@@ -2,8 +2,6 @@ import { createClient } from "@supabase/supabase-js";
 import { type UIMessage } from "ai";
 import type { Database } from "@/integrations/supabase/types";
 
-const MODEL = "gemini-2.0-flash";
-
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
@@ -55,7 +53,7 @@ ${catalog}`;
 }
 
 export async function handleChat(request: Request) {
-  const apiKey = (process.env["GEMINI_API_KEY"] || "").trim();
+  const apiKey = (process.env["GEMINI_API_KEY"] || "").replace(/\s+/g, "");
   if (!apiKey) return Response.json({ error: "AI assistant is not configured" }, { status: 500 });
 
   let messages: UIMessage[];
@@ -80,10 +78,13 @@ export async function handleChat(request: Request) {
   });
 
   try {
-    const url = `https://googleapis.com{MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
+    const endpoint = new URL("https://googleapis.com");
+    const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instructions }] },
         contents,
