@@ -96,9 +96,9 @@ export async function handleChat(request: Request) {
       return Response.json({ error: data?.error?.message || "Gemini API error" }, { status: res.status });
     }
 
-    const replyText =
-      data?.candidates?.?.content?.parts?.?.text ||
-      "Sorry, I could not generate a response.";
+    const firstCandidate = Array.isArray(data?.candidates) ? data.candidates.at(0) : undefined;
+    const firstPart = Array.isArray(firstCandidate?.content?.parts) ? firstCandidate.content.parts.at(0) : undefined;
+    const replyText = firstPart?.text || "Sorry, I could not generate a response.";
 
     const msgId = `msg_${Date.now()}`;
     const textId = `txt_${Date.now()}`;
