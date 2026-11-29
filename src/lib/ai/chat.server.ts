@@ -1,6 +1,9 @@
+import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
-import { type UIMessage } from "ai";
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import type { Database } from "@/integrations/supabase/types";
+const GEMINI_OPENAI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
+const MODEL = "gemini-2.5-flash";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -53,8 +56,8 @@ ${catalog}`;
 }
 
 export async function handleChat(request: Request) {
-  const apiKey = (process.env["GEMINI_API_KEY"] || "").replace(/\s+/g, "");
-  if (!apiKey) return Response.json({ error: "AI assistant is not configured" }, { status: 500 });
+  const apiKey = process.env["GEMINI_API_KEY"];
+  if (!apiKey) return Response.json({ error: "Gemini API is not configured" }, { status: 500 });
 
   let messages: UIMessage[];
   try {
@@ -66,61 +69,27 @@ export async function handleChat(request: Request) {
   }
 
   const instructions = await buildInstructions();
-
-  const contents = messages.map((m) => {
-    const text = m.parts
-      ? m.parts.filter((p): p is { type: "text"; text: string } => p.type === "text").map((p) => p.text).join("\n")
-      : String((m as unknown as { content?: string }).content ?? "");
-    return {
-      role: m.role === "user" ? "user" : "model",
-      parts: [{ text: text || "Hello" }],
-    };
+  const provider = createOpenAI({
+    baseURL: GEMINI_OPENAI_COMPAT_URL,
+    apiKey,
   });
 
-  try {
-    const endpoint = new URL("https://googleapis.com");
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions }] },
-        contents,
-      }),
-    });
+  const result = streamText({
+    model: provider(MODEL),
+    instructions,
+    messages: await convertToModelMessages(messages),
+    abortSignal: request.signal,
+  });
 
-    const data = await res.json();
-    if (!res.ok) {
-      console.error("Gemini API error:", JSON.stringify(data));
-      return Response.json({ error: data?.error?.message || "Gemini API error" }, { status: res.status });
-    }
-
-    const firstCandidate = Array.isArray(data?.candidates) ? data.candidates.at(0) : undefined;
-    const firstPart = Array.isArray(firstCandidate?.content?.parts) ? firstCandidate.content.parts.at(0) : undefined;
-    const replyText = firstPart?.text || "Sorry, I could not generate a response.";
-
-    const msgId = `msg_${Date.now()}`;
-    const textId = `txt_${Date.now()}`;
-    const sse = [
-      `data: ${JSON.stringify({ type: "start", messageId: msgId })}\n\n`,
-      `data: ${JSON.stringify({ type: "text-start", id: textId })}\n\n`,
-      `data: ${JSON.stringify({ type: "text-delta", id: textId, delta: replyText })}\n\n`,
-      `data: ${JSON.stringify({ type: "text-end", id: textId })}\n\n`,
-      `data: ${JSON.stringify({ type: "finish", finishReason: "stop" })}\n\n`,
-      `data: [DONE]\n\n`,
-    ].join("");
-
-    return new Response(sse, {
-      headers: {
-        "Content-Type": "text/event-stream; charset=utf-8",
-        "x-vercel-ai-ui-message-stream": "v1",
-        "Cache-Control": "no-cache",
-      },
-    });
-  } catch (err) {
-    console.error("assistant error:", err);
-    return Response.json({ error: "Sorry, something went wrong." }, { status: 500 });
-  }
+  return result.toUIMessageStreamResponse({
+    originalMessages: messages,
+    sendReasoning: false,
+    onError: (error) => {
+      console.error("Gemini stream error", error);
+      const status = (error as { statusCode?: number })?.statusCode;
+      if (status === 429) return "Too many questions right now — please wait a moment and try again.";
+      if (status === 401 || status === 403) return "Gemini API key error. Please contact the shop owner.";
+      return "Sorry, something went wrong. Please try again.";
+    },
+  });
 }
