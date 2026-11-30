@@ -2,8 +2,9 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import type { Database } from "@/integrations/supabase/types";
+
 const GEMINI_OPENAI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -19,6 +20,7 @@ function publicClient() {
     },
   });
 }
+
 
 async function buildInstructions() {
   let catalog = "";
@@ -40,25 +42,24 @@ async function buildInstructions() {
   }
   return `You are "Opti", the friendly shopping and eye-care assistant for Optoline, an optical store in Pakistan serving families and everyday glasses wearers.
 
+
 Reply in the same language and script the customer uses (English, Urdu, or Roman Urdu). Keep answers short, warm and practical — 2 to 6 sentences or a short list.
-
 You can help with: choosing frames by face shape and lifestyle, kids' glasses, sunglasses, blue-light glasses, contact lenses, explaining lens types and coatings in simple words, prices, delivery, payment methods (Cash on Delivery, JazzCash, Easypaisa), returns basics and booking an eye test.
-
 When recommending products, only use products from the catalog below and include their link as a markdown link, e.g. [Harbor Round](/product/<id>). Mention that most frames can be tried with the Virtual Try-On at [/try-on](/try-on). To book an eye test, link [/book](/book). For anything you cannot answer, suggest the "Chat with owner" button at the bottom of the page.
-
 Never give a medical diagnosis. For pain, sudden vision loss, flashes, injury or red painful eyes, tell them to see an eye doctor urgently.
 
 Shop info:
+
 ${shop}
 
 Catalog:
+
 ${catalog}`;
 }
 
 export async function handleChat(request: Request) {
   const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) return Response.json({ error: "Gemini API is not configured" }, { status: 500 });
-
   let messages: UIMessage[];
   try {
     const body = (await request.json()) as { messages?: UIMessage[] };
@@ -67,20 +68,17 @@ export async function handleChat(request: Request) {
   } catch {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }
-
   const instructions = await buildInstructions();
   const provider = createOpenAI({
     baseURL: GEMINI_OPENAI_COMPAT_URL,
     apiKey,
   });
-
   const result = streamText({
-    model: provider(MODEL),
+    model: provider.chat(MODEL),
     instructions,
     messages: await convertToModelMessages(messages),
     abortSignal: request.signal,
   });
-
   return result.toUIMessageStreamResponse({
     originalMessages: messages,
     sendReasoning: false,
