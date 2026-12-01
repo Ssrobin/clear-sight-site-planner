@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { cartCount, cartSubtotal, clampQty, type CartLine } from "./cart-math";
+import { cartCount, cartSubtotal, clampQty, lineKey, type CartLine } from "./cart-math";
 
 const KEY = "optoline-cart-v1";
 
@@ -7,9 +7,9 @@ type CartCtx = {
   lines: CartLine[];
   count: number;
   subtotal: number;
-  add: (line: Omit<CartLine, "quantity">, qty?: number) => void;
-  setQty: (productId: string, qty: number) => void;
-  remove: (productId: string) => void;
+  add: (line: Omit<CartLine, "quantity" | "key">, qty?: number) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
 };
 
@@ -22,7 +22,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setLines(JSON.parse(raw));
+      if (raw) setLines((JSON.parse(raw) as CartLine[]).map((l) => ({ ...l, key: l.key ?? lineKey(l) })));
     } catch {
       /* ignore */
     }
@@ -33,17 +33,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (loaded) localStorage.setItem(KEY, JSON.stringify(lines));
   }, [lines, loaded]);
 
-  const add = useCallback((line: Omit<CartLine, "quantity">, qty = 1) => {
+  const add = useCallback((line: Omit<CartLine, "quantity" | "key">, qty = 1) => {
+    const key = lineKey(line);
     setLines((prev) => {
-      const found = prev.find((l) => l.productId === line.productId);
-      if (found) return prev.map((l) => (l.productId === line.productId ? { ...l, quantity: clampQty(l.quantity + qty) } : l));
-      return [...prev, { ...line, quantity: clampQty(qty) }];
+      const found = prev.find((l) => l.key === key);
+      if (found) return prev.map((l) => (l.key === key ? { ...l, quantity: clampQty(l.quantity + qty) } : l));
+      return [...prev, { ...line, key, quantity: clampQty(qty) }];
     });
   }, []);
-  const setQty = useCallback((productId: string, qty: number) => {
-    setLines((prev) => prev.map((l) => (l.productId === productId ? { ...l, quantity: clampQty(qty) } : l)));
+  const setQty = useCallback((key: string, qty: number) => {
+    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, quantity: clampQty(qty) } : l)));
   }, []);
-  const remove = useCallback((productId: string) => setLines((prev) => prev.filter((l) => l.productId !== productId)), []);
+  const remove = useCallback((key: string) => setLines((prev) => prev.filter((l) => l.key !== key)), []);
   const clear = useCallback(() => setLines([]), []);
 
   const value = useMemo(

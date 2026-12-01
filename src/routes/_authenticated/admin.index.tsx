@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, MessageCircle, Package, ShoppingCart } from "lucide-react";
+import { Star, MessageCircle, Package, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/catalog";
 
@@ -13,17 +13,17 @@ function Overview() {
     queryKey: ["admin-overview"],
     queryFn: async () => {
       const [orders, bookings, convs, products] = await Promise.all([
-        supabase.from("orders").select("id,status,total,order_number,customer_name,created_at,payment_method").order("created_at", { ascending: false }).limit(200),
-        supabase.from("appointments").select("id,status", { count: "exact" }).eq("status", "new"),
+        supabase.from("orders").select("id,status,payment_status,total,order_number,customer_name,created_at,payment_method").order("created_at", { ascending: false }).limit(200),
+        supabase.from("reviews").select("id", { count: "exact", head: true }).eq("is_approved", false),
         supabase.from("conversations").select("unread_for_admin"),
         supabase.from("products").select("id", { count: "exact", head: true }),
       ]);
       const o = orders.data ?? [];
       return {
         newOrders: o.filter((x) => x.status === "new").length,
-        revenue: o.filter((x) => x.status !== "cancelled").reduce((n, x) => n + x.total, 0),
+        revenue: o.filter((x) => x.status !== "cancelled" && x.payment_status === "paid").reduce((n, x) => n + x.total, 0),
         recent: o.slice(0, 6),
-        newBookings: bookings.count ?? 0,
+        pendingReviews: bookings.count ?? 0,
         unread: (convs.data ?? []).reduce((n, c) => n + c.unread_for_admin, 0),
         products: products.count ?? 0,
       };
@@ -32,7 +32,7 @@ function Overview() {
   const cards = [
     { label: "New orders", value: data?.newOrders ?? "–", icon: ShoppingCart, to: "/admin/orders" as const },
     { label: "Unread messages", value: data?.unread ?? "–", icon: MessageCircle, to: "/admin/messages" as const },
-    { label: "New bookings", value: data?.newBookings ?? "–", icon: CalendarDays, to: "/admin/appointments" as const },
+    { label: "Feedback to approve", value: data?.pendingReviews ?? "–", icon: Star, to: "/admin/reviews" as const },
     { label: "Products", value: data?.products ?? "–", icon: Package, to: "/admin/products" as const },
   ];
   return (
@@ -51,7 +51,7 @@ function Overview() {
       <div className="mt-6 rounded-2xl border bg-card p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Recent orders</h2>
-          <span className="text-sm text-muted-foreground">Total sales: {formatPrice(data?.revenue ?? 0)}</span>
+          <span className="text-sm text-muted-foreground">Payments received: {formatPrice(data?.revenue ?? 0)}</span>
         </div>
         <ul className="mt-4 divide-y">
           {(data?.recent ?? []).map((o) => (

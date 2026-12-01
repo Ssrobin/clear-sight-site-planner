@@ -24,6 +24,8 @@ const FIELDS: { k: keyof SiteSettings; label: string; long?: boolean; num?: bool
   { k: "address", label: "Store address" },
   { k: "opening_hours", label: "Opening hours" },
   { k: "delivery_fee", label: "Delivery fee (Rs)", num: true },
+  { k: "blue_cut_price", label: "Blue cut lens extra price (Rs)", num: true },
+  { k: "photochromic_price", label: "Photochromic lens extra price (Rs)", num: true },
   { k: "jazzcash_number", label: "JazzCash number" },
   { k: "easypaisa_number", label: "Easypaisa number" },
   { k: "account_title", label: "Account title (JazzCash / Easypaisa)" },
@@ -59,7 +61,7 @@ function SettingsPage() {
     e.preventDefault();
     setSaving(true);
     const { id: _id, updated_at: _u, ...rest } = form;
-    const { error } = await supabase.from("site_settings").update({ ...rest, delivery_fee: Number(rest.delivery_fee) || 0 }).eq("id", 1);
+    const { error } = await supabase.from("site_settings").update({ ...rest, delivery_fee: Number(rest.delivery_fee) || 0, blue_cut_price: Number(rest.blue_cut_price) || 0, photochromic_price: Number(rest.photochromic_price) || 0 }).eq("id", 1);
     setSaving(false);
     if (error) { toast.error("Save failed: " + error.message); return; }
     toast.success("Website updated");

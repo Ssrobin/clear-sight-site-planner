@@ -58,7 +58,7 @@ function Shop() {
     <div className="container-page py-10 md:py-14">
       <span className="eyebrow">Shop</span>
       <h1 className="mt-2 text-3xl font-bold md:text-5xl">{category ? categoryLabel(category) : "All frames & lenses"}</h1>
-      <p className="mt-3 max-w-xl text-muted-foreground">Free eye test with every pair. Cash on Delivery, JazzCash and Easypaisa accepted.</p>
+      <p className="mt-3 max-w-xl text-muted-foreground">Blue cut & photochromic lenses available. Cash on Delivery, JazzCash and Easypaisa accepted.</p>
 
       <div className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:flex-wrap md:px-0">
         <Link to="/shop" search={{}} className={chip(!category)}>All</Link>

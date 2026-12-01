@@ -23,7 +23,7 @@ function About() {
           <span className="eyebrow">Our story</span>
           <h1 className="mt-2 text-3xl font-bold md:text-5xl">Good vision shouldn't be complicated</h1>
           <p className="mt-5 leading-relaxed text-muted-foreground">
-            Optoline started with a simple idea: every family deserves clear vision, honest advice and glasses they love wearing — without overpaying. Our optometrists take time with every customer, from a child's first eye test to grandparents' reading glasses.
+            Optoline started with a simple idea: every family deserves clear vision, honest advice and glasses they love wearing — without overpaying. We take time with every customer, from a child's first pair to grandparents' reading glasses.
           </p>
           <p className="mt-4 leading-relaxed text-muted-foreground">
             We stock carefully chosen frames, use quality branded lenses and deliver across Pakistan with Cash on Delivery, JazzCash and Easypaisa.

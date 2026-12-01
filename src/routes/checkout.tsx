@@ -76,7 +76,7 @@ function Checkout() {
       _email: form.email,
       _address: form.address,
       _city: form.city,
-      _items: lines.map((l) => ({ product_id: l.productId, quantity: l.quantity })),
+      _items: lines.map((l) => ({ product_id: l.productId, quantity: l.quantity, lens_type: l.lensType ?? "none", right_power: l.rightPower ?? "", left_power: l.leftPower ?? "" })),
       _payment_method: method,
       _transaction_ref: form.txn,
       _prescription_path: prescriptionPath,
@@ -87,9 +87,9 @@ function Checkout() {
       toast.error(error?.message ?? "Could not place order");
       return;
     }
-    const r = res as { order_number: number; total: number };
+    const r = res as { order_number: number; total: number; tracking_code: string };
     clear();
-    navigate({ to: "/order-success", search: { order: r.order_number, total: r.total, method } });
+    navigate({ to: "/order-success", search: { order: r.order_number, total: r.total, method, code: r.tracking_code } });
   };
 
   const methods: { v: Method; label: string; icon: typeof Banknote; sub: string }[] = [
@@ -163,7 +163,7 @@ function Checkout() {
           <h2 className="text-lg font-semibold">Your order</h2>
           <ul className="space-y-3">
             {lines.map((l) => (
-              <li key={l.productId} className="flex items-center gap-3 text-sm">
+              <li key={l.key} className="flex items-center gap-3 text-sm">
                 <img src={l.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
                 <span className="flex-1">{l.name} × {l.quantity}</span>
                 <span className="font-medium">{formatPrice(l.price * l.quantity)}</span>

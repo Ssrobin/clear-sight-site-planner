@@ -9,6 +9,7 @@ export const Route = createFileRoute("/order-success")({
     order: z.coerce.number().optional(),
     total: z.coerce.number().optional(),
     method: z.string().optional(),
+    code: z.string().optional(),
   }),
   head: () => ({
     meta: [
@@ -25,17 +26,19 @@ export const Route = createFileRoute("/order-success")({
 });
 
 function Success() {
-  const { order, total, method } = Route.useSearch();
+  const { order, total, method, code } = Route.useSearch();
   const label = method === "jazzcash" ? "JazzCash" : method === "easypaisa" ? "Easypaisa" : "Cash on Delivery";
   return (
     <div className="container-page flex flex-col items-center py-24 text-center">
       <CheckCircle2 className="h-16 w-16 text-success" />
       <h1 className="mt-6 text-3xl font-bold md:text-4xl">Shukriya! Your order is placed.</h1>
       {order && <p className="mt-3 text-lg">Order number <strong>#{order}</strong></p>}
+      {code && <p className="mt-2 rounded-2xl bg-accent px-5 py-3 text-lg">Tracking ID: <strong>{code}</strong></p>}
       <p className="mt-2 max-w-md text-muted-foreground">
         {total ? `Total ${formatPrice(total)} · ` : ""}{label}. We'll call you shortly to confirm and dispatch your order.
       </p>
       <div className="mt-8 flex gap-3">
+        {code && <Button asChild variant="outline" size="xl" className="rounded-full"><Link to="/track" search={{ code }}>Track order</Link></Button>}
         <Button asChild variant="hero" size="xl"><Link to="/shop">Continue shopping</Link></Button>
       </div>
     </div>

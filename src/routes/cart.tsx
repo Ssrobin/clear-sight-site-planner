@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { LensInfo } from "@/components/site/LensPicker";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { cartTotal } from "@/lib/cart-math";
@@ -46,18 +47,19 @@ function CartPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <ul className="space-y-3">
           {lines.map((l) => (
-            <li key={l.productId} className="flex gap-4 rounded-2xl border bg-card p-3">
+            <li key={l.key} className="flex gap-4 rounded-2xl border bg-card p-3">
               <img src={l.image} alt="" className="h-24 w-24 rounded-xl object-cover" />
               <div className="flex flex-1 flex-col">
                 <Link to="/product/$id" params={{ id: l.productId }} className="font-semibold hover:text-primary">{l.name}</Link>
+                <LensInfo line={l} />
                 <span className="text-sm text-primary">{formatPrice(l.price)}</span>
                 <div className="mt-auto flex items-center justify-between">
                   <div className="flex items-center rounded-full border">
-                    <button className="flex h-8 w-8 items-center justify-center" onClick={() => setQty(l.productId, l.quantity - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>
+                    <button className="flex h-8 w-8 items-center justify-center" onClick={() => setQty(l.key!, l.quantity - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>
                     <span className="w-6 text-center text-sm font-semibold">{l.quantity}</span>
-                    <button className="flex h-8 w-8 items-center justify-center" onClick={() => setQty(l.productId, l.quantity + 1)} aria-label="Increase"><Plus className="h-3.5 w-3.5" /></button>
+                    <button className="flex h-8 w-8 items-center justify-center" onClick={() => setQty(l.key!, l.quantity + 1)} aria-label="Increase"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
-                  <button onClick={() => remove(l.productId)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                  <button onClick={() => remove(l.key!)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
                 </div>
               </div>
             </li>

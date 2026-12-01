@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Menu, ShoppingBag } from "lucide-react";
+import { Menu, ShoppingBag, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -11,7 +11,7 @@ import { Logo } from "./Logo";
 const NAV = [
   { to: "/shop", label: "Shop" },
   { to: "/try-on", label: "Virtual Try-On" },
-  { to: "/services", label: "Eye Care" },
+  { to: "/track", label: "Track Order" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -43,9 +43,9 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Button asChild variant="hero" className="hidden sm:inline-flex">
-              <Link to="/book">Book Eye Test</Link>
-            </Button>
+            <Link to="/account" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary" aria-label="My account">
+              <UserRound className="h-5 w-5" />
+            </Link>
             <Link
               to="/cart"
               className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary"
@@ -80,8 +80,8 @@ export function SiteHeader() {
                     </Link>
                   ))}
                   <Button asChild variant="hero" size="xl" className="mt-4">
-                    <Link to="/book" onClick={() => setOpen(false)}>
-                      Book Eye Test
+                    <Link to="/account" onClick={() => setOpen(false)}>
+                      My account
                     </Link>
                   </Button>
                 </nav>

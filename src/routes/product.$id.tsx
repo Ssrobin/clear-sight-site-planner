@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useCart } from "@/lib/cart";
+import { lensPrice } from "@/lib/cart-math";
+import { DEFAULT_LENS, LensPicker, needsLens, useLensPrices, type LensChoice } from "@/components/site/LensPicker";
+import { ProductReviews } from "@/components/site/Reviews";
 import { canTryOn, categoryLabel, formatPrice, productImageUrl, productQuery, productsQuery } from "@/lib/catalog";
 
 export const Route = createFileRoute("/product/$id")({
@@ -45,13 +48,22 @@ function ProductPage() {
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const navigate = useNavigate();
+  const [lens, setLens] = useState<LensChoice>(DEFAULT_LENS);
+  const prices = useLensPrices();
   if (!product) return null;
+  const withLens = needsLens(product.category);
+  const extra = withLens ? lensPrice(lens.lensType, prices) : 0;
   const related = all.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
   const img = productImageUrl(product);
   const inStock = product.stock > 0;
 
   const addToCart = () => {
-    add({ productId: product.id, name: product.name, price: product.price, image: img }, qty);
+    add(
+      withLens
+        ? { productId: product.id, name: product.name, price: product.price + extra, image: img, ...lens, ...(lens.lensType === "none" ? { rightPower: "", leftPower: "" } : {}) }
+        : { productId: product.id, name: product.name, price: product.price, image: img },
+      qty,
+    );
     toast.success(`${product.name} added to cart`, { action: { label: "View cart", onClick: () => navigate({ to: "/cart" }) } });
   };
 
@@ -74,6 +86,12 @@ function ProductPage() {
             )}
           </div>
           <p className="mt-5 leading-relaxed text-muted-foreground">{product.description}</p>
+          {withLens && (
+            <div className="mt-6 rounded-2xl border bg-secondary/50 p-4">
+              <LensPicker value={lens} onChange={setLens} />
+              {extra > 0 && <p className="mt-3 text-sm">Total per pair: <strong className="text-primary">{formatPrice(product.price + extra)}</strong></p>}
+            </div>
+          )}
           <p className={`mt-4 text-sm font-medium ${inStock ? "text-success" : "text-destructive"}`}>{inStock ? "In stock" : "Out of stock"}</p>
 
           <div className="mt-6 flex items-center gap-3">
@@ -94,10 +112,11 @@ function ProductPage() {
           <div className="mt-8 grid gap-3 rounded-2xl bg-secondary p-5 text-sm">
             <p className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" /> Delivery in 2–4 days · Cash on Delivery, JazzCash, Easypaisa</p>
             <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> 6-month frame warranty · 7-day exchange</p>
-            <p className="text-muted-foreground">Need prescription lenses? Upload your prescription at checkout or book a free eye test.</p>
+            <p className="text-muted-foreground">Need prescription lenses? Choose your glass number above, or upload your prescription at checkout.</p>
           </div>
         </div>
       </div>
+      <ProductReviews productId={product.id} />
       {related.length > 0 && (
         <section className="mt-20">
           <h2 className="text-2xl font-bold">You may also like</h2>

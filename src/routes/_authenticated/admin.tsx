@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Settings, ShoppingCart } from "lucide-react";
+import { Star, Users, ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Settings, ShoppingCart } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Admin Dashboard — Optoline" },
-      { name: "description", content: "Manage Optoline products, orders, bookings and customer messages." },
+      { name: "description", content: "Manage Optoline products, orders, customers, feedback and messages." },
       { property: "og:title", content: "Admin Dashboard — Optoline" },
       { property: "og:description", content: "Store management for Optoline." },
       { property: "og:type", content: "website" },
@@ -26,7 +26,8 @@ const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/messages", label: "Messages", icon: MessageCircle },
   { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
-  { to: "/admin/appointments", label: "Bookings", icon: CalendarDays },
+  { to: "/admin/customers", label: "Customers", icon: Users },
+  { to: "/admin/reviews", label: "Feedback", icon: Star },
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/settings", label: "Site settings", icon: Settings },
 ] as const;
@@ -58,6 +59,23 @@ function AdminLayout() {
   const qc = useQueryClient();
   const unread = useUnreadCount(!!data?.isAdmin);
 
+  // Security: sign the owner out after 30 minutes without activity
+  useEffect(() => {
+    if (!data?.isAdmin) return;
+    let t: ReturnType<typeof setTimeout>;
+    const reset = () => {
+      clearTimeout(t);
+      t = setTimeout(async () => {
+        await supabase.auth.signOut();
+        navigate({ to: "/auth", replace: true });
+      }, 30 * 60 * 1000);
+    };
+    const evs = ["mousemove", "keydown", "touchstart", "scroll"] as const;
+    evs.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    reset();
+    return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, reset)); };
+  }, [data?.isAdmin, navigate]);
+
   const signOut = async () => {
     await qc.cancelQueries();
     qc.clear();
@@ -70,8 +88,8 @@ function AdminLayout() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
         <h1 className="text-2xl font-bold">No admin access</h1>
-        <p className="max-w-sm text-muted-foreground">You're signed in as {data?.email}, but this account isn't the shop admin.</p>
-        <Button variant="outline" onClick={signOut}>Sign out</Button>
+        <p className="max-w-sm text-muted-foreground">You're signed in as {data?.email}. This area is only for the shop owner.</p>
+        <div className="flex gap-2"><Button asChild variant="hero"><Link to="/account">My orders</Link></Button><Button variant="outline" onClick={signOut}>Sign out</Button></div>
       </div>
     );
   }

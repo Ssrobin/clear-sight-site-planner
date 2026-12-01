@@ -26,6 +26,7 @@ export type Database = {
           service: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -58,6 +59,7 @@ export type Database = {
           id: string
           sender: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -93,6 +95,7 @@ export type Database = {
           visitor_name: string
           visitor_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           access_token?: string
           created_at?: string
@@ -124,7 +127,7 @@ export type Database = {
           delivery_fee: number
           email: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           order_number: number
           payment_method: string
           payment_status: string
@@ -132,10 +135,14 @@ export type Database = {
           prescription_notes: string | null
           prescription_path: string | null
           status: string
+          status_updated_at: string
           subtotal: number
           total: number
+          tracking_code: string
           transaction_ref: string | null
+          user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           city: string
@@ -144,7 +151,7 @@ export type Database = {
           delivery_fee?: number
           email?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: number
           payment_method?: string
           payment_status?: string
@@ -152,9 +159,12 @@ export type Database = {
           prescription_notes?: string | null
           prescription_path?: string | null
           status?: string
+          status_updated_at?: string
           subtotal?: number
           total?: number
+          tracking_code?: string
           transaction_ref?: string | null
+          user_id?: string | null
         }
         Update: {
           address?: string
@@ -164,7 +174,7 @@ export type Database = {
           delivery_fee?: number
           email?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: number
           payment_method?: string
           payment_status?: string
@@ -172,9 +182,12 @@ export type Database = {
           prescription_notes?: string | null
           prescription_path?: string | null
           status?: string
+          status_updated_at?: string
           subtotal?: number
           total?: number
+          tracking_code?: string
           transaction_ref?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -197,6 +210,7 @@ export type Database = {
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -235,11 +249,57 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          city: string | null
+          comment: string
+          created_at: string
+          id: string
+          is_approved: boolean
+          name: string
+          product_id: string | null
+          rating: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          comment: string
+          created_at?: string
+          id?: string
+          is_approved?: boolean
+          name: string
+          product_id?: string | null
+          rating: number
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          comment?: string
+          created_at?: string
+          id?: string
+          is_approved?: boolean
+          name?: string
+          product_id?: string | null
+          rating?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_settings: {
         Row: {
           account_title: string
           address: string
           announcement: string
+          blue_cut_price: number
           delivery_fee: number
           easypaisa_number: string
           email: string
@@ -250,13 +310,16 @@ export type Database = {
           jazzcash_number: string
           opening_hours: string
           phone: string
+          photochromic_price: number
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           account_title?: string
           address?: string
           announcement?: string
+          blue_cut_price?: number
           delivery_fee?: number
           easypaisa_number?: string
           email?: string
@@ -267,6 +330,7 @@ export type Database = {
           jazzcash_number?: string
           opening_hours?: string
           phone?: string
+          photochromic_price?: number
           updated_at?: string
           whatsapp?: string
         }
@@ -274,6 +338,7 @@ export type Database = {
           account_title?: string
           address?: string
           announcement?: string
+          blue_cut_price?: number
           delivery_fee?: number
           easypaisa_number?: string
           email?: string
@@ -284,6 +349,7 @@ export type Database = {
           jazzcash_number?: string
           opening_hours?: string
           phone?: string
+          photochromic_price?: number
           updated_at?: string
           whatsapp?: string
         }
@@ -295,6 +361,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -351,6 +418,7 @@ export type Database = {
         Args: { _message: string; _name: string; _phone: string }
         Returns: Json
       }
+      track_order: { Args: { _code: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"

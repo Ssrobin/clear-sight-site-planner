@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, BadgeCheck, Baby, Eye, Glasses, HeartHandshake, ScanFace, ShieldCheck, Star, Sun, Truck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Baby, Eye, Glasses, HeartHandshake, ScanFace, ShieldCheck, Sun, Truck } from "lucide-react";
+import { ReviewsWall } from "@/components/site/Reviews";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { GlassesSvg } from "@/components/tryon/GlassesSvg";
@@ -9,10 +10,10 @@ import { CATEGORIES, productsQuery, settingsQuery } from "@/lib/catalog";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Optoline — Affordable Glasses & Eye Tests for the Whole Family" },
-      { name: "description", content: "Shop eyeglasses, sunglasses, kids' frames and contact lenses. Try frames on virtually, book an eye test and pay by Cash on Delivery, JazzCash or Easypaisa." },
-      { property: "og:title", content: "Optoline — Glasses & Eye Tests for the Whole Family" },
-      { property: "og:description", content: "Try frames virtually, book an eye test and shop with Cash on Delivery, JazzCash or Easypaisa." },
+      { title: "Optoline — Affordable Glasses for the Whole Family" },
+      { name: "description", content: "Shop eyeglasses, sunglasses, kids' frames and contact lenses. Try frames on virtually, pick blue cut or photochromic lenses and pay by Cash on Delivery, JazzCash or Easypaisa." },
+      { property: "og:title", content: "Optoline — Glasses for the Whole Family" },
+      { property: "og:description", content: "Try frames virtually and shop with Cash on Delivery, JazzCash or Easypaisa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,11 +31,7 @@ const CATEGORY_ICONS: Record<string, typeof Glasses> = {
   accessories: HeartHandshake,
 };
 
-const REVIEWS = [
-  { name: "Ayesha K.", text: "Got glasses for my whole family. Eye test was quick and the staff were so patient with my son.", city: "Karachi" },
-  { name: "Bilal R.", text: "Tried the frames on my phone first, ordered with cash on delivery — arrived in 3 days. Perfect fit.", city: "Lahore" },
-  { name: "Sana M.", text: "Affordable prices and genuinely good lenses. The blue-light pair helps a lot with work.", city: "Islamabad" },
-];
+
 
 function Home() {
   const { data: products } = useSuspenseQuery(productsQuery());
@@ -59,7 +56,7 @@ function Home() {
               {s?.hero_title ?? "Clear vision for the whole family"}
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              {s?.hero_subtitle ?? "Stylish, affordable glasses, contact lenses and expert eye tests."}
+              {s?.hero_subtitle ?? "Stylish, affordable glasses, contact lenses and blue cut lenses."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="hero" size="xl">
@@ -74,7 +71,7 @@ function Home() {
               </Button>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-primary" /> Certified optometrists</span>
+              <span className="flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-primary" /> Blue cut & photochromic lenses</span>
               <span className="flex items-center gap-1.5"><Truck className="h-4 w-4 text-primary" /> Delivery across Pakistan</span>
               <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> 6-month frame warranty</span>
             </div>
@@ -156,32 +153,6 @@ function Home() {
         </div>
       </section>
 
-      {/* EYE EXAM */}
-      <section className="container-page pb-16 md:pb-20">
-        <div className="grid items-center gap-10 md:grid-cols-2">
-          <img src="/images/eye-exam.jpg" alt="Optometrist doing an eye test on a child" loading="lazy" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-soft" />
-          <div>
-            <span className="eyebrow">Eye care</span>
-            <h2 className="mt-2 text-3xl font-bold md:text-4xl">Expert eye tests for every age</h2>
-            <p className="mt-4 text-muted-foreground">
-              Our certified optometrists check your vision with modern equipment in a calm, friendly clinic — kids included. Free with every pair of glasses.
-            </p>
-            <ul className="mt-6 space-y-3 text-sm">
-              {["Complete eye examination in 20 minutes", "Kids' vision check with patient, friendly staff", "Contact lens fitting and follow-up", "Same-day frame repairs and adjustments"].map((t) => (
-                <li key={t} className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-foreground"><BadgeCheck className="h-3.5 w-3.5" /></span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild variant="hero" size="xl"><Link to="/book">Book an eye test</Link></Button>
-              <Button asChild variant="ghost" size="xl" className="rounded-full"><Link to="/services">All services</Link></Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* WHY + REVIEWS */}
       <section className="bg-secondary py-16 md:py-20">
         <div className="container-page">
@@ -202,17 +173,7 @@ function Home() {
             <span className="eyebrow">Happy customers</span>
             <h2 className="mt-2 text-3xl font-bold md:text-4xl">Families trust Optoline</h2>
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {REVIEWS.map((r) => (
-              <figure key={r.name} className="rounded-2xl border bg-card p-6">
-                <div className="flex gap-0.5 text-highlight">
-                  {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-                </div>
-                <blockquote className="mt-3 text-sm leading-relaxed">“{r.text}”</blockquote>
-                <figcaption className="mt-4 text-sm font-semibold">{r.name} <span className="font-normal text-muted-foreground">· {r.city}</span></figcaption>
-              </figure>
-            ))}
-          </div>
+          <ReviewsWall />
         </div>
       </section>
     </>

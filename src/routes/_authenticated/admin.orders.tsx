@@ -44,13 +44,13 @@ function Orders() {
         {isLoading && <p className="text-muted-foreground">Loading…</p>}
         {!isLoading && orders.length === 0 && <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">No orders yet.</p>}
         {orders.map((o) => {
-          const items = (o.items as { name: string; quantity: number; price: number }[]) ?? [];
+          const items = (o.items as { name: string; quantity: number; price: number; lens_type?: string; right_power?: string; left_power?: string }[]) ?? [];
           return (
             <div key={o.id} className="rounded-2xl border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-semibold">#{o.order_number} · {o.customer_name}</p>
-                  <p className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+                  <p className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleString()} · Tracking <strong className="text-foreground">{o.tracking_code}</strong></p>
                 </div>
                 <div className="text-right">
                   <p className="font-display text-lg font-bold text-primary">{formatPrice(o.total)}</p>
@@ -66,7 +66,14 @@ function Orders() {
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase text-muted-foreground">Items</p>
-                  {items.map((i, idx) => <p key={idx}>{i.name} × {i.quantity}</p>)}
+                  {items.map((i, idx) => (
+                    <div key={idx}>
+                      <p>{i.name} × {i.quantity}</p>
+                      {i.lens_type && i.lens_type !== "none" && (
+                        <p className="text-xs text-muted-foreground capitalize">{i.lens_type.replace("_", " ")} lenses{i.right_power ? ` · R ${i.right_power} / L ${i.left_power}` : ""}</p>
+                      )}
+                    </div>
+                  ))}
                   {o.prescription_notes && <p className="mt-1 text-muted-foreground">Rx: {o.prescription_notes}</p>}
                   {o.prescription_path && (
                     <button onClick={() => openPrescription(o.prescription_path!)} className="mt-1 inline-flex items-center gap-1 text-primary hover:underline"><FileText className="h-3.5 w-3.5" /> View prescription</button>

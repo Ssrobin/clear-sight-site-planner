@@ -71,7 +71,7 @@ export function AssistantPanel() {
         <img src={assistantAvatar} alt="" className="h-10 w-10 rounded-full" />
         <div className="flex-1">
           <p className="font-display text-sm font-semibold">Opti · AI Assistant</p>
-          <p className="text-xs text-muted-foreground">Frames, lenses, prices & eye tests</p>
+          <p className="text-xs text-muted-foreground">Frames, lenses, prices & orders</p>
         </div>
         {messages.length > 0 && (
           <button onClick={reset} className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-secondary" aria-label="Start a new conversation">
@@ -88,7 +88,7 @@ export function AssistantPanel() {
                 <img src={assistantAvatar} alt="" className="h-16 w-16 rounded-full" />
                 <div className="space-y-1 text-center">
                   <p className="font-display text-base font-semibold">Assalam o Alaikum! I'm Opti.</p>
-                  <p className="text-sm text-muted-foreground">Ask about glasses, lenses or eye tests — English ya Urdu, dono chalega.</p>
+                  <p className="text-sm text-muted-foreground">Ask about glasses, lenses or your order — English ya Urdu, dono chalega.</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">
                   {SUGGESTIONS.map((s) => (

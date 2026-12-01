@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="space-y-4">
           <Logo inverted />
           <p className="text-sm text-ink-foreground/70">
-            Glasses, contact lenses and expert eye tests for the whole family — at prices that make sense.
+            Glasses, contact lenses and quality lenses for the whole family — at prices that make sense.
           </p>
         </div>
         <div>
@@ -32,8 +32,8 @@ export function SiteFooter() {
           <h4 className="mb-4 text-sm font-semibold">Help</h4>
           <ul className="space-y-2 text-sm text-ink-foreground/70">
             <li><Link to="/try-on" className="hover:text-ink-foreground">Virtual Try-On</Link></li>
-            <li><Link to="/services" className="hover:text-ink-foreground">Eye care services</Link></li>
-            <li><Link to="/book" className="hover:text-ink-foreground">Book an eye test</Link></li>
+            <li><Link to="/track" className="hover:text-ink-foreground">Track your order</Link></li>
+            <li><Link to="/account" className="hover:text-ink-foreground">My account</Link></li>
             <li><Link to="/about" className="hover:text-ink-foreground">About us</Link></li>
             <li><Link to="/contact" className="hover:text-ink-foreground">Contact</Link></li>
           </ul>
