@@ -118,6 +118,40 @@ export type Database = {
         }
         Relationships: []
       }
+      lens_options: {
+        Row: {
+          code: string
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          name: string
+          price: number
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          price?: number
+          sort_order?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          price?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           address: string
@@ -257,6 +291,7 @@ export type Database = {
           id: string
           is_approved: boolean
           name: string
+          order_id: string | null
           product_id: string | null
           rating: number
           user_id: string | null
@@ -269,6 +304,7 @@ export type Database = {
           id?: string
           is_approved?: boolean
           name: string
+          order_id?: string | null
           product_id?: string | null
           rating: number
           user_id?: string | null
@@ -280,11 +316,19 @@ export type Database = {
           id?: string
           is_approved?: boolean
           name?: string
+          order_id?: string | null
           product_id?: string | null
           rating?: number
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "reviews_product_id_fkey"
             columns: ["product_id"]
@@ -298,6 +342,7 @@ export type Database = {
         Row: {
           account_title: string
           address: string
+          ai_provider: string
           announcement: string
           blue_cut_price: number
           delivery_fee: number
@@ -318,6 +363,7 @@ export type Database = {
         Insert: {
           account_title?: string
           address?: string
+          ai_provider?: string
           announcement?: string
           blue_cut_price?: number
           delivery_fee?: number
@@ -337,6 +383,7 @@ export type Database = {
         Update: {
           account_title?: string
           address?: string
+          ai_provider?: string
           announcement?: string
           blue_cut_price?: number
           delivery_fee?: number
@@ -417,6 +464,10 @@ export type Database = {
       start_conversation: {
         Args: { _message: string; _name: string; _phone: string }
         Returns: Json
+      }
+      submit_order_review: {
+        Args: { _code: string; _comment: string; _rating: number }
+        Returns: undefined
       }
       track_order: { Args: { _code: string }; Returns: Json }
     }

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Banknote, FileUp, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,27 @@ function Checkout() {
   const [placing, setPlacing] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const total = cartTotal(lines, fee);
+
+  // Signed-in customers: fill in their details from their account and last order
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user || off) return;
+      const meta = u.user.user_metadata as { full_name?: string; phone?: string };
+      const { data: last } = await supabase.from("orders").select("customer_name,phone,address,city").eq("user_id", u.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (off) return;
+      setForm((f) => ({
+        ...f,
+        name: f.name || last?.customer_name || meta.full_name || "",
+        phone: f.phone || last?.phone || meta.phone || "",
+        email: f.email || u.user.email || "",
+        address: f.address || last?.address || "",
+        city: f.city || last?.city || "",
+      }));
+    })();
+    return () => { off = true; };
+  }, []);
 
   if (lines.length === 0) {
     return (

@@ -22,6 +22,20 @@
       "when": 1796117614292,
       "tag": "0002_tracking_lenses_reviews_customers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796170176078,
+      "tag": "0003_lens_options_ai_provider_order_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796170339389,
+      "tag": "0004_customers_see_own_reviews",
+      "breakpoints": true
     }
   ]
 }

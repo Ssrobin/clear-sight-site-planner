@@ -1,6 +1,6 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Star, Users, ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Settings, ShoppingCart } from "lucide-react";
+import { Glasses, Star, Users, ExternalLink, LayoutDashboard, LogOut, MessageCircle, Package, Settings, ShoppingCart } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
@@ -19,6 +19,11 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  // Security: anyone who is not the owner sees the normal "page not found", so typing /admin reveals nothing.
+  beforeLoad: async ({ context }) => {
+    const { data, error } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
+    if (error || !data) throw notFound();
+  },
   component: AdminLayout,
 });
 
@@ -29,6 +34,7 @@ const NAV = [
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/reviews", label: "Feedback", icon: Star },
   { to: "/admin/products", label: "Products", icon: Package },
+  { to: "/admin/lenses", label: "Lens options", icon: Glasses },
   { to: "/admin/settings", label: "Site settings", icon: Settings },
 ] as const;
 
@@ -67,7 +73,7 @@ function AdminLayout() {
       clearTimeout(t);
       t = setTimeout(async () => {
         await supabase.auth.signOut();
-        navigate({ to: "/auth", replace: true });
+        navigate({ to: "/", replace: true });
       }, 30 * 60 * 1000);
     };
     const evs = ["mousemove", "keydown", "touchstart", "scroll"] as const;
@@ -80,7 +86,7 @@ function AdminLayout() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/", replace: true });
   };
 
   if (isLoading) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Loading…</div>;

@@ -17,6 +17,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as OrderSuccessRouteImport } from './routes/order-success'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as TryOnRouteImport } from './routes/try-on'
@@ -26,6 +27,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin.customers'
+import { Route as AuthenticatedAdminLensesRouteImport } from './routes/_authenticated/admin.lenses'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
 import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin.orders'
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin.products'
@@ -69,6 +71,11 @@ const ContactRoute = ContactRouteImport.update({
 const OrderSuccessRoute = OrderSuccessRouteImport.update({
   id: '/order-success',
   path: '/order-success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -117,6 +124,12 @@ const AuthenticatedAdminCustomersRoute =
     path: '/customers',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminLensesRoute =
+  AuthenticatedAdminLensesRouteImport.update({
+    id: '/lenses',
+    path: '/lenses',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminMessagesRoute =
   AuthenticatedAdminMessagesRouteImport.update({
     id: '/messages',
@@ -156,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/order-success': typeof OrderSuccessRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
   '/try-on': typeof TryOnRoute
@@ -164,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/admin/lenses': typeof AuthenticatedAdminLensesRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
@@ -179,6 +194,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/order-success': typeof OrderSuccessRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
   '/try-on': typeof TryOnRoute
@@ -186,6 +202,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/admin/lenses': typeof AuthenticatedAdminLensesRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
@@ -203,6 +220,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/order-success': typeof OrderSuccessRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
   '/try-on': typeof TryOnRoute
@@ -211,6 +229,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/product/$id': typeof ProductIdRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
+  '/_authenticated/admin/lenses': typeof AuthenticatedAdminLensesRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
@@ -228,6 +247,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/order-success'
+    | '/reset-password'
     | '/shop'
     | '/track'
     | '/try-on'
@@ -236,6 +256,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/product/$id'
     | '/admin/customers'
+    | '/admin/lenses'
     | '/admin/messages'
     | '/admin/orders'
     | '/admin/products'
@@ -251,6 +272,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/order-success'
+    | '/reset-password'
     | '/shop'
     | '/track'
     | '/try-on'
@@ -258,6 +280,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/product/$id'
     | '/admin/customers'
+    | '/admin/lenses'
     | '/admin/messages'
     | '/admin/orders'
     | '/admin/products'
@@ -274,6 +297,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/order-success'
+    | '/reset-password'
     | '/shop'
     | '/track'
     | '/try-on'
@@ -282,6 +306,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/product/$id'
     | '/_authenticated/admin/customers'
+    | '/_authenticated/admin/lenses'
     | '/_authenticated/admin/messages'
     | '/_authenticated/admin/orders'
     | '/_authenticated/admin/products'
@@ -299,6 +324,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   OrderSuccessRoute: typeof OrderSuccessRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ShopRoute: typeof ShopRoute
   TrackRoute: typeof TrackRoute
   TryOnRoute: typeof TryOnRoute
@@ -364,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
@@ -427,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCustomersRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/lenses': {
+      id: '/_authenticated/admin/lenses'
+      path: '/lenses'
+      fullPath: '/admin/lenses'
+      preLoaderRoute: typeof AuthenticatedAdminLensesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/messages': {
       id: '/_authenticated/admin/messages'
       path: '/messages'
@@ -467,6 +507,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
+  AuthenticatedAdminLensesRoute: typeof AuthenticatedAdminLensesRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
   AuthenticatedAdminProductsRoute: typeof AuthenticatedAdminProductsRoute
@@ -477,6 +518,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
+  AuthenticatedAdminLensesRoute: AuthenticatedAdminLensesRoute,
   AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
   AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,
   AuthenticatedAdminProductsRoute: AuthenticatedAdminProductsRoute,
@@ -510,6 +552,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   OrderSuccessRoute: OrderSuccessRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ShopRoute: ShopRoute,
   TrackRoute: TrackRoute,
   TryOnRoute: TryOnRoute,

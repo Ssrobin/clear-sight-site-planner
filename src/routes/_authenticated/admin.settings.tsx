@@ -24,11 +24,16 @@ const FIELDS: { k: keyof SiteSettings; label: string; long?: boolean; num?: bool
   { k: "address", label: "Store address" },
   { k: "opening_hours", label: "Opening hours" },
   { k: "delivery_fee", label: "Delivery fee (Rs)", num: true },
-  { k: "blue_cut_price", label: "Blue cut lens extra price (Rs)", num: true },
-  { k: "photochromic_price", label: "Photochromic lens extra price (Rs)", num: true },
   { k: "jazzcash_number", label: "JazzCash number" },
   { k: "easypaisa_number", label: "Easypaisa number" },
   { k: "account_title", label: "Account title (JazzCash / Easypaisa)" },
+];
+
+const AI_PROVIDERS = [
+  { v: "gemini", label: "Google Gemini", note: "Uses your Gemini key" },
+  { v: "lovable", label: "Lovable AI", note: "Built in, no key needed" },
+  { v: "groq", label: "Groq (free tier)", note: "Needs a free Groq key" },
+  { v: "openrouter", label: "OpenRouter (free models)", note: "Needs a free OpenRouter key" },
 ];
 
 function SettingsPage() {
@@ -61,7 +66,7 @@ function SettingsPage() {
     e.preventDefault();
     setSaving(true);
     const { id: _id, updated_at: _u, ...rest } = form;
-    const { error } = await supabase.from("site_settings").update({ ...rest, delivery_fee: Number(rest.delivery_fee) || 0, blue_cut_price: Number(rest.blue_cut_price) || 0, photochromic_price: Number(rest.photochromic_price) || 0 }).eq("id", 1);
+    const { error } = await supabase.from("site_settings").update({ ...rest, delivery_fee: Number(rest.delivery_fee) || 0 }).eq("id", 1);
     setSaving(false);
     if (error) { toast.error("Save failed: " + error.message); return; }
     toast.success("Website updated");
@@ -98,6 +103,18 @@ function SettingsPage() {
             )}
           </div>
         ))}
+      </div>
+      <div className="mt-4 rounded-2xl border bg-card p-5">
+        <Label>AI assistant engine</Label>
+        <p className="mt-1 text-xs text-muted-foreground">Pick which AI answers customers. If the chosen one fails or has no key, Lovable AI answers automatically.</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {AI_PROVIDERS.map((p) => (
+            <label key={p.v} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${form.ai_provider === p.v ? "border-primary bg-accent" : ""}`}>
+              <input type="radio" name="ai_provider" className="mt-1" checked={form.ai_provider === p.v} onChange={() => setForm({ ...form, ai_provider: p.v })} />
+              <span><span className="font-semibold">{p.label}</span><br /><span className="text-xs text-muted-foreground">{p.note}</span></span>
+            </label>
+          ))}
+        </div>
       </div>
       <Button type="submit" variant="hero" size="xl" className="mt-6" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
     </form>

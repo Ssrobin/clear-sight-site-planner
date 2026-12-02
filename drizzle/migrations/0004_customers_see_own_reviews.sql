@@ -1,0 +1,1 @@
+CREATE POLICY "Customers see own reviews" ON public.reviews FOR SELECT TO authenticated USING (user_id IS NOT NULL AND user_id = auth.uid());

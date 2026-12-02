@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Glasses, Sun, MonitorSmartphone, Square } from "lucide-react";
-import { settingsQuery, formatPrice } from "@/lib/catalog";
-import { LENS_LABELS, POWER_OPTIONS, lensPrice, type CartLine, type LensType } from "@/lib/cart-math";
+import { Glasses, Square } from "lucide-react";
+import { formatPrice, lensOptionsQuery } from "@/lib/catalog";
+import { POWER_OPTIONS, type CartLine, type LensOption, type LensType } from "@/lib/cart-math";
 
 export type LensChoice = { lensType: LensType; rightPower: string; leftPower: string };
 export const DEFAULT_LENS: LensChoice = { lensType: "clear", rightPower: "0.00", leftPower: "0.00" };
@@ -11,40 +11,35 @@ export function needsLens(category: string) {
   return ["eyeglasses", "kids", "blue-light", "sunglasses"].includes(category);
 }
 
-export function useLensPrices() {
-  const { data } = useQuery(settingsQuery());
-  return { blue_cut_price: data?.settings?.blue_cut_price ?? 0, photochromic_price: data?.settings?.photochromic_price ?? 0 };
+/** Active lens options the owner manages in admin (name + extra price). */
+export function useLensPrices(): LensOption[] {
+  const { data } = useQuery(lensOptionsQuery());
+  return (data ?? []).map((o) => ({ code: o.code, name: o.name, price: o.price }));
 }
 
-const OPTIONS: { v: LensType; icon: typeof Glasses; sub: string }[] = [
-  { v: "clear", icon: Glasses, sub: "Anti-glare, UV protection" },
-  { v: "blue_cut", icon: MonitorSmartphone, sub: "Mobile / laptop screens" },
-  { v: "photochromic", icon: Sun, sub: "Turns dark in sunlight" },
-  { v: "none", icon: Square, sub: "No lenses fitted" },
-];
-
 export function LensPicker({ value, onChange }: { value: LensChoice; onChange: (v: LensChoice) => void }) {
-  const prices = useLensPrices();
+  const { data = [] } = useQuery(lensOptionsQuery());
   const withPower = value.lensType !== "none";
+  const options = [...data.map((o) => ({ code: o.code, name: o.name, sub: o.description, price: o.price })), { code: "none", name: "Frame only", sub: "No lenses fitted", price: 0 }];
   return (
     <div className="space-y-4">
       <div>
         <p className="text-sm font-semibold">Choose lenses</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          {OPTIONS.map((o) => {
-            const extra = lensPrice(o.v, prices);
-            const active = value.lensType === o.v;
+          {options.map((o) => {
+            const active = value.lensType === o.code;
+            const Icon = o.code === "none" ? Square : Glasses;
             return (
               <button
                 type="button"
-                key={o.v}
-                onClick={() => onChange({ ...value, lensType: o.v })}
+                key={o.code}
+                onClick={() => onChange({ ...value, lensType: o.code })}
                 className={`flex flex-col items-start rounded-2xl border p-3 text-left transition-all ${active ? "border-primary bg-accent ring-2 ring-primary/20" : "bg-card hover:border-primary"}`}
               >
-                <o.icon className="h-4 w-4 text-primary" />
-                <span className="mt-1 text-sm font-semibold">{LENS_LABELS[o.v]}</span>
-                <span className="text-xs text-muted-foreground">{o.sub}</span>
-                <span className="mt-1 text-xs font-medium text-primary">{extra > 0 ? `+ ${formatPrice(extra)}` : "Included"}</span>
+                <Icon className="h-4 w-4 text-primary" />
+                <span className="mt-1 text-sm font-semibold">{o.name}</span>
+                {o.sub && <span className="text-xs text-muted-foreground">{o.sub}</span>}
+                <span className="mt-1 text-xs font-medium text-primary">{o.price > 0 ? `+ ${formatPrice(o.price)}` : "Included"}</span>
               </button>
             );
           })}
@@ -74,11 +69,11 @@ export function LensPicker({ value, onChange }: { value: LensChoice; onChange: (
   );
 }
 
-export function LensInfo({ line }: { line: Pick<CartLine, "lensType" | "rightPower" | "leftPower"> }) {
+export function LensInfo({ line }: { line: Pick<CartLine, "lensType" | "lensName" | "rightPower" | "leftPower"> }) {
   if (!line.lensType) return null;
   return (
     <span className="text-xs text-muted-foreground">
-      {LENS_LABELS[line.lensType]}
+      {line.lensType === "none" ? "Frame only" : line.lensName ?? line.lensType.replace(/_/g, " ")}
       {line.lensType !== "none" && line.rightPower && ` · R ${line.rightPower} / L ${line.leftPower}`}
     </span>
   );

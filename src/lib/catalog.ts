@@ -86,3 +86,15 @@ export const settingsQuery = () =>
       return { settings: data, heroUrl };
     },
   });
+
+export type LensOptionRow = Tables<"lens_options">;
+
+export const lensOptionsQuery = () =>
+  queryOptions({
+    queryKey: ["lens-options"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("lens_options").select("*").eq("is_active", true).order("sort_order").order("created_at");
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });

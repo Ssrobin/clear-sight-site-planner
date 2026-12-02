@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { OrderTimeline } from "@/components/site/OrderTimeline";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/catalog";
-import { LENS_LABELS, type LensType } from "@/lib/cart-math";
+import { OrderFeedback } from "@/components/site/OrderFeedback";
 
 export const Route = createFileRoute("/track")({
   validateSearch: z.object({ code: z.string().optional() }),
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/track")({
 
 type Tracked = {
   order_number: number; tracking_code: string; status: string; payment_status: string; payment_method: string; total: number;
-  city: string; created_at: string; status_updated_at: string; items: { name: string; quantity: number; lens_type?: string }[];
+  city: string; created_at: string; status_updated_at: string; items: { name: string; quantity: number; lens_type?: string; lens_name?: string }[]; has_review?: boolean;
 };
 
 function TrackPage() {
@@ -75,9 +75,10 @@ function TrackPage() {
           <p className="text-xs text-muted-foreground">Last update: {new Date(data.status_updated_at).toLocaleString()} · Delivering to {data.city}</p>
           <ul className="border-t pt-4 text-sm">
             {data.items.map((i, k) => (
-              <li key={k}>{i.name} × {i.quantity}{i.lens_type && i.lens_type !== "none" ? ` · ${LENS_LABELS[i.lens_type as LensType] ?? i.lens_type}` : ""}</li>
+              <li key={k}>{i.name} × {i.quantity}{i.lens_type && i.lens_type !== "none" ? ` · ${i.lens_name ?? i.lens_type.replace(/_/g, " ")}` : ""}</li>
             ))}
           </ul>
+          {data.status === "delivered" && <OrderFeedback code={data.tracking_code} done={!!data.has_review} />}
         </div>
       )}
     </div>

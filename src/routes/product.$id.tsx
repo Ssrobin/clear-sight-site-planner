@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useCart } from "@/lib/cart";
-import { lensPrice } from "@/lib/cart-math";
+import { lensLabel, lensPrice } from "@/lib/cart-math";
 import { DEFAULT_LENS, LensPicker, needsLens, useLensPrices, type LensChoice } from "@/components/site/LensPicker";
 import { ProductReviews } from "@/components/site/Reviews";
 import { canTryOn, categoryLabel, formatPrice, productImageUrl, productQuery, productsQuery } from "@/lib/catalog";
@@ -53,6 +53,7 @@ function ProductPage() {
   if (!product) return null;
   const withLens = needsLens(product.category);
   const extra = withLens ? lensPrice(lens.lensType, prices) : 0;
+  const lensName = lensLabel(lens.lensType, prices);
   const related = all.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
   const img = productImageUrl(product);
   const inStock = product.stock > 0;
@@ -60,7 +61,7 @@ function ProductPage() {
   const addToCart = () => {
     add(
       withLens
-        ? { productId: product.id, name: product.name, price: product.price + extra, image: img, ...lens, ...(lens.lensType === "none" ? { rightPower: "", leftPower: "" } : {}) }
+        ? { productId: product.id, name: product.name, price: product.price + extra, image: img, ...lens, lensName, ...(lens.lensType === "none" ? { rightPower: "", leftPower: "" } : {}) }
         : { productId: product.id, name: product.name, price: product.price, image: img },
       qty,
     );

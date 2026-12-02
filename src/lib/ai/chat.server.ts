@@ -1,10 +1,9 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { RateLimitError, streamResponse } from "@lovable.dev/ai-gateway";
+import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, streamText, type UIMessage } from "ai";
 import type { Database } from "@/integrations/supabase/types";
 
-const GEMINI_OPENAI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
-const MODEL = "gemini-2.5-flash";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -57,9 +56,63 @@ Catalog:
 ${catalog}`;
 }
 
+type Provider = "gemini" | "lovable" | "groq" | "openrouter";
+
+/** OpenAI-compatible providers the owner can pick in Site settings. Lovable AI is the automatic backup. */
+const COMPAT: Record<Exclude<Provider, "lovable">, { url: string; model: string; key: string }> = {
+  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/", model: "gemini-2.5-flash", key: "GEMINI_API_KEY" },
+  groq: { url: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile", key: "GROQ_API_KEY" },
+  openrouter: { url: "https://openrouter.ai/api/v1", model: "meta-llama/llama-3.3-70b-instruct:free", key: "OPENROUTER_API_KEY" },
+};
+
+async function chosenProvider(): Promise<Provider> {
+  try {
+    const { data } = await publicClient().from("site_settings").select("ai_provider").eq("id", 1).maybeSingle();
+    const p = data?.ai_provider;
+    if (p === "gemini" || p === "lovable" || p === "groq" || p === "openrouter") return p;
+  } catch (e) {
+    console.error("ai provider lookup failed", e);
+  }
+  return "gemini";
+}
+
+function plainText(m: UIMessage) {
+  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+}
+
+/** Stream text from the chosen provider. Returns false (without writing anything) if it fails before the first word. */
+async function tryCompat(provider: Exclude<Provider, "lovable">, instructions: string, messages: UIMessage[], signal: AbortSignal, write: (t: string) => void) {
+  const cfg = COMPAT[provider];
+  const apiKey = process.env[cfg.key];
+  if (!apiKey) return false;
+  let wrote = false;
+  try {
+    const client = createOpenAI({ baseURL: cfg.url, apiKey });
+    const result = streamText({ model: client.chat(cfg.model), instructions, messages: await convertToModelMessages(messages), abortSignal: signal });
+    for await (const part of result.fullStream) {
+      if (part.type === "error") throw part.error;
+      if (part.type === "text-delta") { wrote = true; write(part.text); }
+    }
+    return wrote;
+  } catch (e) {
+    console.error(`${provider} failed, switching to Lovable AI`, e);
+    if (wrote) throw e;
+    return false;
+  }
+}
+
+async function streamLovable(instructions: string, messages: UIMessage[], write: (t: string) => void) {
+  const stream = await streamResponse({
+    model: "openai/gpt-6-astra",
+    instructions,
+    input: messages.map((m) => ({ role: m.role === "user" ? ("user" as const) : ("assistant" as const), content: plainText(m) })).filter((m) => m.content),
+  });
+  for await (const ev of stream) {
+    if (ev.type === "response.output_text.delta") write(ev.delta);
+  }
+}
+
 export async function handleChat(request: Request) {
-  const apiKey = process.env["GEMINI_API_KEY"];
-  if (!apiKey) return Response.json({ error: "Gemini API is not configured" }, { status: 500 });
   let messages: UIMessage[];
   try {
     const body = (await request.json()) as { messages?: UIMessage[] };
@@ -68,26 +121,22 @@ export async function handleChat(request: Request) {
   } catch {
     return Response.json({ error: "Invalid request" }, { status: 400 });
   }
-  const instructions = await buildInstructions();
-  const provider = createOpenAI({
-    baseURL: GEMINI_OPENAI_COMPAT_URL,
-    apiKey,
-  });
-  const result = streamText({
-    model: provider.chat(MODEL),
-    instructions,
-    messages: await convertToModelMessages(messages),
-    abortSignal: request.signal,
-  });
-  return result.toUIMessageStreamResponse({
+  const [instructions, provider] = await Promise.all([buildInstructions(), chosenProvider()]);
+  const stream = createUIMessageStream({
     originalMessages: messages,
-    sendReasoning: false,
+    execute: async ({ writer }) => {
+      const id = crypto.randomUUID();
+      writer.write({ type: "text-start", id });
+      const write = (delta: string) => writer.write({ type: "text-delta", id, delta });
+      const ok = provider !== "lovable" && (await tryCompat(provider, instructions, messages, request.signal, write));
+      if (!ok) await streamLovable(instructions, messages, write);
+      writer.write({ type: "text-end", id });
+    },
     onError: (error) => {
-      console.error("Gemini stream error", error);
-      const status = (error as { statusCode?: number })?.statusCode;
-      if (status === 429) return "Too many questions right now — please wait a moment and try again.";
-      if (status === 401 || status === 403) return "Gemini API key error. Please contact the shop owner.";
+      console.error("assistant stream error", error);
+      if (error instanceof RateLimitError) return "Too many questions right now — please wait a moment and try again.";
       return "Sorry, something went wrong. Please try again.";
     },
   });
+  return createUIMessageStreamResponse({ stream });
 }

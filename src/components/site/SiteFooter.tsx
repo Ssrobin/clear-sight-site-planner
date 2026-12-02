@@ -52,7 +52,7 @@ export function SiteFooter() {
         <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-xs text-ink-foreground/60 sm:flex-row">
           <span>© {new Date().getFullYear()} Optoline. All rights reserved.</span>
           <span>Cash on Delivery · JazzCash · Easypaisa</span>
-          <Link to="/auth" className="hover:text-ink-foreground">Owner login</Link>
+
         </div>
       </div>
     </footer>

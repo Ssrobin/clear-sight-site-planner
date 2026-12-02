@@ -1,4 +1,7 @@
-export type LensType = "none" | "clear" | "blue_cut" | "photochromic";
+/** "none" (frame only) or the code of an admin-managed lens option */
+export type LensType = string;
+
+export type LensOption = { code: string; name: string; price: number };
 
 export type CartLine = {
   key?: string;
@@ -9,23 +12,26 @@ export type CartLine = {
   image: string;
   quantity: number;
   lensType?: LensType;
+  lensName?: string;
   rightPower?: string;
   leftPower?: string;
 };
 
 export const MAX_QTY = 10;
 
-export const LENS_LABELS: Record<LensType, string> = {
-  none: "Frame only",
-  clear: "Clear lenses",
-  blue_cut: "Blue cut lenses",
-  photochromic: "Photochromic lenses",
-};
+export function lensPrice(code: LensType, options: LensOption[]) {
+  if (code === "none") return 0;
+  return options.find((o) => o.code === code)?.price ?? 0;
+}
 
-export function lensPrice(type: LensType, prices: { blue_cut_price: number; photochromic_price: number }) {
-  if (type === "blue_cut") return prices.blue_cut_price;
-  if (type === "photochromic") return prices.photochromic_price;
-  return 0;
+export function lensLabel(code: LensType | undefined, options: LensOption[], fallback?: string) {
+  if (!code || code === "none") return "Frame only";
+  return options.find((o) => o.code === code)?.name ?? fallback ?? code;
+}
+
+/** Turn an admin-typed lens name into a stable code, e.g. "Anti Glare Plus" -> "anti_glare_plus" */
+export function lensCode(name: string) {
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
 }
 
 export function lineKey(l: Pick<CartLine, "productId" | "lensType" | "rightPower" | "leftPower">) {

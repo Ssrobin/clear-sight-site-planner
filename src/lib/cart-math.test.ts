@@ -18,7 +18,7 @@ describe("cart totals", () => {
 });
 
 describe("lens options", () => {
-  const prices = { blue_cut_price: 1500, photochromic_price: 2500 };
+  const prices = [{ code: "clear", name: "Clear", price: 0 }, { code: "blue_cut", name: "Blue cut", price: 1500 }, { code: "photochromic", name: "Photochromic", price: 2500 }, { code: "anti_glare", name: "Anti glare", price: 900 }];
   it("blue cut adds its lens price", () => {
     expect(lensPrice("blue_cut", prices)).toBe(1500);
   });
@@ -28,6 +28,12 @@ describe("lens options", () => {
   it("frame only and clear lenses add nothing", () => {
     expect(lensPrice("none", prices)).toBe(0);
     expect(lensPrice("clear", prices)).toBe(0);
+  });
+  it("a lens type the owner added charges its own price", () => {
+    expect(lensPrice("anti_glare", prices)).toBe(900);
+  });
+  it("a removed lens type adds nothing", () => {
+    expect(lensPrice("deleted_type", prices)).toBe(0);
   });
   it("same frame with different power is a separate cart line", () => {
     expect(lineKey({ productId: "a", lensType: "blue_cut", rightPower: "-1.25", leftPower: "-1.50" }))
