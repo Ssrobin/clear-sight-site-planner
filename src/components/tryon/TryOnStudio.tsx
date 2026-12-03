@@ -1,34 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ImageUp, Loader2, RefreshCw, ShoppingBag } from "lucide-react";
+import { Camera, ImageUp, Loader2, RefreshCw, ShoppingBag, Download } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { useCart } from "@/lib/cart";
 import { formatPrice, productImageUrl, type Product } from "@/lib/catalog";
-import { GlassesSvg } from "./GlassesSvg";
+import { PhotographicFrame } from "./PhotographicFrame";
+import { frameTexture } from "./frame-assets";
+import { DEFAULT_FIT, fitFromLandmarks, smoothFit, type Fit, type Point } from "./fit";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
-type Fit = { x: number; y: number; w: number; angle: number }; // x,y,w as fraction of media size; angle in degrees
 type Landmarker = {
-  detectForVideo: (v: HTMLVideoElement, t: number) => { faceLandmarks: { x: number; y: number }[][] };
-  detect: (i: HTMLImageElement) => { faceLandmarks: { x: number; y: number }[][] };
+  detectForVideo: (v: HTMLVideoElement, t: number) => { faceLandmarks: Point[][] };
+  detect: (i: HTMLImageElement) => { faceLandmarks: Point[][] };
   setOptions: (o: { runningMode: "VIDEO" | "IMAGE" }) => Promise<void>;
   close: () => void;
 };
-
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
-const DEFAULT_FIT: Fit = { x: 0.5, y: 0.42, w: 0.5, angle: 0 };
-
-function fitFromLandmarks(pts: { x: number; y: number }[], aspect: number): Fit | null {
-  const a = pts[33];
-  const b = pts[263];
-  if (!a || !b) return null;
-  const dx = (b.x - a.x) * aspect;
-  const dy = b.y - a.y;
-  const dist = Math.hypot(dx, dy) / aspect;
-  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + dist * 0.04, w: dist * 1.55, angle: (Math.atan2(dy, dx) * 180) / Math.PI };
-}
 
 export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialId?: string | undefined }) {
   const [selected, setSelected] = useState<Product | undefined>(frames.find((f) => f.id === initialId) ?? frames[0]);
@@ -45,7 +35,21 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
   const lmRef = useRef<Landmarker | null>(null);
   const rafRef = useRef<number>(0);
   const fileRef = useRef<HTMLInputElement>(null);
-  const { add } = useCart();
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [faceFound, setFaceFound] = useState(false);
+  const lastFace = useRef(0);
+  const { data: customTexture } = useQuery({
+    queryKey: ["tryon-photo", selected?.try_on_image_path],
+    enabled: Boolean(selected?.try_on_image_path),
+    queryFn: async () => {
+      if (!selected?.try_on_image_path) return null;
+      const { data, error } = await supabase.storage.from("product-images").createSignedUrl(selected.try_on_image_path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+  });
+  const texture = customTexture ?? (selected ? frameTexture(selected.id) : undefined);
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
 
   // Load face tracking once (browser only)
   useEffect(() => {
@@ -91,12 +95,9 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
         const pts = r.faceLandmarks?.[0];
         if (pts) {
           const next = fitFromLandmarks(pts, v.videoWidth / v.videoHeight);
-          if (next) setFit((prev) => ({
-            x: prev.x + (next.x - prev.x) * 0.5,
-            y: prev.y + (next.y - prev.y) * 0.5,
-            w: prev.w + (next.w - prev.w) * 0.5,
-            angle: prev.angle + (next.angle - prev.angle) * 0.5,
-          }));
+          if (next) { lastFace.current = performance.now(); setFaceFound(true); setFit((prev) => smoothFit(prev, next)); }
+        } else if (performance.now() - lastFace.current > 300) {
+          setFaceFound(false);
         }
       } catch {
         /* skip frame */
@@ -113,16 +114,14 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
       streamRef.current = stream;
       setMode("camera");
       setFit(DEFAULT_FIT);
+      setFaceFound(false);
       requestAnimationFrame(async () => {
         const v = videoRef.current;
         if (!v) return;
         v.srcObject = stream;
         await v.play().catch(() => {});
         setAspect(v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3);
-        if (lmRef.current) {
-          await lmRef.current.setOptions({ runningMode: "VIDEO" });
-          loop();
-        }
+
       });
     } catch {
       toast.error("Camera not available. Please allow camera access or upload a photo instead.");
@@ -131,7 +130,9 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
 
   const onPhoto = (file?: File) => {
     if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) { toast.error("Choose an image smaller than 10MB"); return; }
     stopCamera();
+    setFaceFound(false);
     const url = URL.createObjectURL(file);
     setPhoto(url);
     setMode("photo");
@@ -149,28 +150,42 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
       const r = lm.detect(img);
       const pts = r.faceLandmarks?.[0];
       const next = pts ? fitFromLandmarks(pts, img.naturalWidth / img.naturalHeight) : null;
-      if (next) setFit(next);
+      if (next) { setFit(next); setFaceFound(true); }
       else toast("No face found — use the sliders to place the frame.");
     } catch {
       /* manual */
     }
   };
 
-  const tinted = selected?.category === "sunglasses";
-  const overlayStyle = {
-    left: `${fit.x * 100}%`,
-    top: `${(fit.y + lift / 100) * 100}%`,
-    width: `${fit.w * scale * 100}%`,
-    transform: `translate(-50%, -50%) rotate(${fit.angle}deg)`,
+  useEffect(() => {
+    if (tracking !== "on" || mode === "idle") return;
+    let off = false;
+    if (mode === "photo") void onPhotoLoaded();
+    else void lmRef.current?.setOptions({ runningMode: "VIDEO" }).then(() => { if (!off) loop(); });
+    return () => { off = true; cancelAnimationFrame(rafRef.current); };
+  }, [tracking, mode, loop, photo]);
+
+  const savePreview = () => {
+    const media = mode === "camera" ? videoRef.current : imgRef.current;
+    const overlay = previewRef.current?.querySelector("canvas");
+    if (!media || !overlay || !faceFound) return;
+    const output = document.createElement("canvas");
+    output.width = overlay.width; output.height = overlay.height;
+    const ctx = output.getContext("2d");
+    if (!ctx) return;
+    if (mode === "camera") { ctx.translate(output.width, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(media, 0, 0, output.width, output.height);
+    ctx.drawImage(overlay, 0, 0, output.width, output.height);
+    output.toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "optoline-try-on.png"; a.click(); URL.revokeObjectURL(url); });
   };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div>
-        <div className="relative mx-auto w-full overflow-hidden rounded-3xl bg-ink" style={{ aspectRatio: mode === "idle" ? "4 / 3" : String(aspect) }}>
+        <div ref={previewRef} className="relative mx-auto w-full overflow-hidden rounded-3xl bg-ink" style={{ aspectRatio: mode === "idle" ? "4 / 3" : String(aspect) }}>
           {mode === "idle" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center text-ink-foreground">
-              {selected && <GlassesSvg shape={selected.frame_shape} color={selected.frame_color} tinted={tinted} className="w-56 opacity-90" />}
+              {selected && <img src={texture ?? productImageUrl(selected)} alt={selected.name} className="h-28 w-64 object-contain" />}
               <p className="max-w-sm text-sm text-ink-foreground/75">Start your camera or upload a front-facing selfie. Your photo stays on your device.</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Button variant="highlight" size="xl" onClick={startCamera}><Camera /> Use camera</Button>
@@ -185,11 +200,7 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
               ) : (
                 photo && <img ref={imgRef} src={photo} onLoad={onPhotoLoaded} alt="Your photo" className="h-full w-full object-cover" />
               )}
-              {selected && (
-                <div className="pointer-events-none absolute" style={overlayStyle}>
-                  <GlassesSvg shape={selected.frame_shape} color={selected.frame_color} tinted={tinted} className="w-full drop-shadow-lg" />
-                </div>
-              )}
+              {texture && <PhotographicFrame url={texture} fit={fit} scale={scale} lift={lift} visible={faceFound || tracking === "off"} />}
             </div>
           )}
           {mode !== "idle" && tracking === "loading" && (
@@ -213,6 +224,7 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
                 {mode === "camera" ? <><ImageUp /> Photo</> : <><Camera /> Camera</>}
               </Button>
               <Button variant="ghost" size="sm" className="rounded-full" onClick={() => { setScale(1); setLift(0); }}><RefreshCw /> Reset</Button>
+              <Button variant="ghost" size="icon" onClick={savePreview} disabled={!faceFound || !texture} title="Save try-on photo" aria-label="Save try-on photo"><Download /></Button>
             </div>
           </div>
         )}
@@ -222,18 +234,21 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
       </div>
 
       <aside className="space-y-4">
+        {selected && !texture && <p className="text-sm text-muted-foreground">Front-view try-on photo not available for {selected.name} yet.</p>}
+        {mode !== "idle" && tracking === "on" && !faceFound && <p className="text-sm text-muted-foreground">No face detected</p>}
         <h2 className="text-lg font-semibold">Choose a frame</h2>
         <div className="grid max-h-[520px] grid-cols-2 gap-3 overflow-y-auto pr-1">
           {frames.map((f) => (
-            <button
+            <Button
+              variant="ghost"
               key={f.id}
               onClick={() => setSelected(f)}
-              className={`rounded-2xl border bg-card p-2 text-left transition-all ${selected?.id === f.id ? "border-primary ring-2 ring-primary/30" : "hover:border-primary"}`}
+              className={`block h-auto min-w-0 whitespace-normal rounded-2xl border bg-card p-2 text-left transition-all ${selected?.id === f.id ? "border-primary ring-2 ring-primary/30" : "hover:border-primary"}`}
             >
               <img src={productImageUrl(f)} alt="" className="aspect-square w-full rounded-xl object-cover" />
               <p className="mt-2 truncate px-1 text-sm font-medium">{f.name}</p>
               <p className="px-1 pb-1 text-xs text-primary">{formatPrice(f.price)}</p>
-            </button>
+            </Button>
           ))}
         </div>
         {selected && (
@@ -241,15 +256,8 @@ export function TryOnStudio({ frames, initialId }: { frames: Product[]; initialI
             <p className="font-display font-semibold">{selected.name}</p>
             <p className="text-sm text-primary">{formatPrice(selected.price)}</p>
             <div className="mt-3 flex gap-2">
-              <Button
-                variant="hero"
-                className="flex-1"
-                onClick={() => {
-                  add({ productId: selected.id, name: selected.name, price: selected.price, image: productImageUrl(selected) });
-                  toast.success(`${selected.name} added to cart`);
-                }}
-              >
-                <ShoppingBag /> Add to cart
+              <Button asChild variant="hero" className="flex-1">
+                <Link to="/product/$id" params={{ id: selected.id }}><ShoppingBag /> Choose lenses</Link>
               </Button>
               <Button asChild variant="outline" className="rounded-full">
                 <Link to="/product/$id" params={{ id: selected.id }}>Details</Link>

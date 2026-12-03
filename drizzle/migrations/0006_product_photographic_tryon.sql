@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN try_on_image_path text;
+COMMENT ON COLUMN public.products.try_on_image_path IS 'Transparent front-facing PNG in the private product-images bucket for photographic try-on.';

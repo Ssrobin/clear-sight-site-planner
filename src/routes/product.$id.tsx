@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Minus, Plus, ScanFace, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { ArrowLeft, Minus, Plus, ScanFace, ShoppingBag, Truck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -112,7 +112,6 @@ function ProductPage() {
           )}
           <div className="mt-8 grid gap-3 rounded-2xl bg-secondary p-5 text-sm">
             <p className="flex items-center gap-2"><Truck className="h-4 w-4 text-primary" /> Delivery in 2–4 days · Cash on Delivery, JazzCash, Easypaisa</p>
-            <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> 6-month frame warranty · 7-day exchange</p>
             <p className="text-muted-foreground">Need prescription lenses? Choose your glass number above, or upload your prescription at checkout.</p>
           </div>
         </div>

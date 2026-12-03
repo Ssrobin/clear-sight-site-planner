@@ -9,11 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { GlassesSvg } from "@/components/tryon/GlassesSvg";
+import { frameTexture } from "@/components/tryon/frame-assets";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, FRAME_SHAPES, categoryLabel, formatPrice, productImageUrl, withSignedImages, type Product } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
+  head: () => ({ meta: [{ title: "Products — Optoline Owner" }, { name: "description", content: "Manage Optoline products, prices and frame photos." }, { property: "og:title", content: "Optoline Product Management" }, { property: "og:description", content: "Private owner product management." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Products,
 });
 
@@ -32,11 +33,12 @@ type Draft = {
   is_featured: boolean;
   image_path: string | null;
   image_url: string | null;
+  try_on_image_path: string | null;
 };
 
 const EMPTY: Draft = {
   name: "", category: "eyeglasses", gender: "unisex", price: "", old_price: "", description: "", frame_shape: "rectangle",
-  frame_color: "#1f2937", stock: "10", is_active: true, is_featured: false, image_path: null, image_url: null,
+  frame_color: "#1f2937", stock: "10", is_active: true, is_featured: false, image_path: null, image_url: null, try_on_image_path: null,
 };
 
 function Products() {
@@ -117,6 +119,7 @@ function ProductForm({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d:
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<string | null>(draft.image_url);
+  const [tryPreview, setTryPreview] = useState<string | null>(draft.id ? frameTexture(draft.id) ?? null : null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
 
   const upload = async (file?: File) => {
@@ -148,6 +151,7 @@ function ProductForm({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d:
       stock: parseInt(draft.stock || "0", 10),
       is_active: draft.is_active,
       is_featured: draft.is_featured,
+      try_on_image_path: draft.try_on_image_path,
       ...(draft.image_path ? { image_path: draft.image_path } : {}),
     };
     const { error } = draft.id
@@ -196,7 +200,22 @@ function ProductForm({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d:
             {FRAME_SHAPES.map((s) => <option key={s} value={s}>{s === "none" ? "No try-on (lenses, accessories)" : s}</option>)}
           </select>
           <label className="flex items-center gap-2 text-sm">Colour <input type="color" value={draft.frame_color} onChange={(e) => set("frame_color", e.target.value)} className="h-9 w-12 rounded border" /></label>
-          {draft.frame_shape !== "none" && <GlassesSvg shape={draft.frame_shape} color={draft.frame_color} tinted={draft.category === "sunglasses"} className="w-40" />}
+          {tryPreview && <img src={tryPreview} alt="Try-on frame" className="h-16 w-40 object-contain" />}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Label htmlFor="try-on-photo">Front-view frame PNG (transparent, lens openings clear)</Label>
+          <Input id="try-on-photo" type="file" accept="image/png" disabled={uploading} onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.type !== "image/png" || file.size > 10 * 1024 * 1024) { toast.error("Use a transparent PNG smaller than 10MB"); return; }
+            setUploading(true);
+            const path = `tryon/${crypto.randomUUID()}.png`;
+            const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: "image/png" });
+            setUploading(false);
+            if (error) { toast.error("Frame upload failed"); return; }
+            setTryPreview(URL.createObjectURL(file)); set("try_on_image_path", path);
+          }} />
+          {draft.try_on_image_path && <Button type="button" variant="ghost" onClick={() => { set("try_on_image_path", null); setTryPreview(draft.id ? frameTexture(draft.id) ?? null : null); }}><Trash2 /> Remove try-on photo</Button>}
         </div>
       </div>
       <div className="flex flex-wrap gap-6 text-sm">

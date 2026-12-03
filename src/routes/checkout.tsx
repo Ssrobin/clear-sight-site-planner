@@ -142,7 +142,12 @@ function Checkout() {
             <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed p-4 hover:border-primary">
               <FileUp className="h-5 w-5 text-primary" />
               <span className="text-sm">{file ? file.name : "Choose image or PDF (max 10MB)"}</span>
-              <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => {
+                const selected = e.target.files?.[0];
+                if (!selected) { setFile(null); return; }
+                if (selected.size > 10 * 1024 * 1024 || !(selected.type.startsWith("image/") || selected.type === "application/pdf")) { toast.error("Choose an image or PDF smaller than 10MB"); e.target.value = ""; return; }
+                setFile(selected);
+              }} />
             </label>
             <Textarea value={form.notes} onChange={set("notes")} maxLength={1000} placeholder="e.g. Right -1.25, Left -1.50, anti-glare please" className="mt-3" />
           </section>

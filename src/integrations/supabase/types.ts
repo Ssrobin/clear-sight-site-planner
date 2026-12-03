@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_provider_credentials: {
+        Row: {
+          encrypted_key: string
+          provider: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          encrypted_key: string
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          encrypted_key?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           created_at: string
@@ -242,6 +261,7 @@ export type Database = {
           old_price: number | null
           price: number
           stock: number
+          try_on_image_path: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -261,6 +281,7 @@ export type Database = {
           old_price?: number | null
           price?: number
           stock?: number
+          try_on_image_path?: string | null
           updated_at?: string
         }
         Update: {
@@ -279,6 +300,7 @@ export type Database = {
           old_price?: number | null
           price?: number
           stock?: number
+          try_on_image_path?: string | null
           updated_at?: string
         }
         Relationships: []

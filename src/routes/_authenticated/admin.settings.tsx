@@ -9,8 +9,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { settingsQuery, type SiteSettings } from "@/lib/catalog";
+import { AIKeys } from "@/components/admin/AIKeys";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
+  head: () => ({ meta: [{ title: "Site Settings — Optoline Owner" }, { name: "description", content: "Manage Optoline store settings and AI providers." }, { property: "og:title", content: "Optoline Store Settings" }, { property: "og:description", content: "Private owner store configuration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: SettingsPage,
 });
 
@@ -115,6 +117,7 @@ function SettingsPage() {
             </label>
           ))}
         </div>
+        <AIKeys />
       </div>
       <Button type="submit" variant="hero" size="xl" className="mt-6" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
     </form>

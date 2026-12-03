@@ -36,6 +36,20 @@
       "when": 1796170339389,
       "tag": "0004_customers_see_own_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796256453587,
+      "tag": "0005_secure_owner_ai_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796256603926,
+      "tag": "0006_product_photographic_tryon",
+      "breakpoints": true
     }
   ]
 }

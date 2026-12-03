@@ -73,7 +73,6 @@ function Home() {
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-primary" /> Blue cut & photochromic lenses</span>
               <span className="flex items-center gap-1.5"><Truck className="h-4 w-4 text-primary" /> Delivery across Pakistan</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> 6-month frame warranty</span>
             </div>
           </div>
         </div>
@@ -159,8 +158,8 @@ function Home() {
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               { icon: Truck, title: "Fast delivery", text: "2–4 working days across Pakistan. Pay on delivery, JazzCash or Easypaisa." },
-              { icon: ShieldCheck, title: "Quality guaranteed", text: "Branded lenses with anti-glare and UV protection. 6-month frame warranty." },
-              { icon: HeartHandshake, title: "Easy exchange", text: "Not happy with the fit? Exchange within 7 days, no fuss." },
+              { icon: Glasses, title: "Your lens choice", text: "Choose your lens type and prescription power with your frame." },
+              { icon: HeartHandshake, title: "Personal assistance", text: "Speak directly with the owner about frames, lenses and your order." },
             ].map((f) => (
               <div key={f.title} className="rounded-2xl bg-card p-6 shadow-soft">
                 <f.icon className="h-6 w-6 text-primary" />

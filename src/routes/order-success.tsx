@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Copy, MessageCircle } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice, settingsQuery } from "@/lib/catalog";
+import { useQuery } from "@tanstack/react-query";
+import { whatsappOrderLink } from "@/lib/order-share";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/order-success")({
   validateSearch: z.object({
@@ -27,7 +30,9 @@ export const Route = createFileRoute("/order-success")({
 
 function Success() {
   const { order, total, method, code } = Route.useSearch();
+  const { data } = useQuery(settingsQuery());
   const label = method === "jazzcash" ? "JazzCash" : method === "easypaisa" ? "Easypaisa" : "Cash on Delivery";
+  const whatsapp = order && code && total !== undefined ? whatsappOrderLink(data?.settings?.whatsapp ?? "", order, code, total, label) : null;
   return (
     <div className="container-page flex flex-col items-center py-24 text-center">
       <CheckCircle2 className="h-16 w-16 text-success" />
@@ -37,9 +42,11 @@ function Success() {
       <p className="mt-2 max-w-md text-muted-foreground">
         {total ? `Total ${formatPrice(total)} · ` : ""}{label}. We'll call you shortly to confirm and dispatch your order.
       </p>
-      <div className="mt-8 flex gap-3">
+      {code && <Button variant="ghost" className="mt-3" onClick={async () => { try { await navigator.clipboard.writeText(code); toast.success("Tracking ID copied"); } catch { toast.error("Could not copy tracking ID"); } }}><Copy /> Copy tracking ID</Button>}
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
         {code && <Button asChild variant="outline" size="xl" className="rounded-full"><Link to="/track" search={{ code }}>Track order</Link></Button>}
         <Button asChild variant="hero" size="xl"><Link to="/shop">Continue shopping</Link></Button>
+        {whatsapp && <Button asChild variant="outline" size="xl"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle /> Confirm with owner on WhatsApp</a></Button>}
       </div>
     </div>
   );
