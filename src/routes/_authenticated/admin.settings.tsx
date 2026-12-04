@@ -21,7 +21,6 @@ const FIELDS: { k: keyof SiteSettings; label: string; long?: boolean; num?: bool
   { k: "hero_subtitle", label: "Home page subtitle", long: true },
   { k: "announcement", label: "Top announcement bar" },
   { k: "phone", label: "Phone" },
-  { k: "whatsapp", label: "WhatsApp" },
   { k: "email", label: "Email" },
   { k: "address", label: "Store address" },
   { k: "opening_hours", label: "Opening hours" },
@@ -106,6 +105,12 @@ function SettingsPage() {
           </div>
         ))}
       </div>
+      <section className="mt-4 rounded-2xl border bg-card p-5">
+        <h2 className="font-semibold">WhatsApp order confirmations</h2>
+        <Label htmlFor="store-whatsapp" className="mt-4 block">WhatsApp Business number</Label>
+        <Input id="store-whatsapp" type="tel" inputMode="tel" placeholder="923001234567" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className="mt-1.5" />
+        <p className="mt-2 text-xs text-muted-foreground">Orders can be shared with this number. Automatic messages require a connected WhatsApp Business account.</p>
+      </section>
       <div className="mt-4 rounded-2xl border bg-card p-5">
         <Label>AI assistant engine</Label>
         <p className="mt-1 text-xs text-muted-foreground">Pick which AI answers customers. If the chosen one fails or has no key, Lovable AI answers automatically.</p>

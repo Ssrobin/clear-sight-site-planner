@@ -1,3 +1,4 @@
+import { ownerHead } from "@/lib/owner-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, EyeOff, Trash2 } from "lucide-react";
@@ -7,6 +8,7 @@ import { Stars } from "@/components/site/Reviews";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/reviews")({
+  head: () => ownerHead("Customer Feedback", "Manage Optoline customer feedback."),
   component: ReviewsAdmin,
 });
 

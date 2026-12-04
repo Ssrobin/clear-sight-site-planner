@@ -81,8 +81,14 @@ function Checkout() {
     setPlacing(true);
     let prescriptionPath = "";
     if (file) {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) {
+        setPlacing(false);
+        toast.error("Please sign in before uploading a private prescription.");
+        return;
+      }
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-      const path = `${crypto.randomUUID()}.${ext}`;
+      const path = `${auth.user.id}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("prescriptions").upload(path, file, { contentType: file.type });
       if (upErr) {
         setPlacing(false);
@@ -139,6 +145,7 @@ function Checkout() {
           <section className="rounded-3xl border bg-card p-6">
             <h2 className="text-lg font-semibold">Prescription (optional)</h2>
             <p className="mt-1 text-sm text-muted-foreground">Upload a photo of your prescription, or type your lens power. Skip this for frames without power.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Private prescription uploads require <Link to="/auth" search={{ next: "/checkout" }} className="text-primary underline">sign in</Link>. You can order without uploading a file.</p>
             <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed p-4 hover:border-primary">
               <FileUp className="h-5 w-5 text-primary" />
               <span className="text-sm">{file ? file.name : "Choose image or PDF (max 10MB)"}</span>

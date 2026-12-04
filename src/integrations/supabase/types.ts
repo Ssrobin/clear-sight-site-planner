@@ -464,6 +464,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_published_shop_image: { Args: { _path: string }; Returns: boolean }
       place_order: {
         Args: {
           _address: string

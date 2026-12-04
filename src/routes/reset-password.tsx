@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Set a new password — Optoline" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Set a new password — Optoline" }, { name: "description", content: "Securely reset your Optoline account password." }, { property: "og:title", content: "Reset Password — Optoline" }, { property: "og:description", content: "Securely reset your Optoline password." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: ResetPassword,
 });
 

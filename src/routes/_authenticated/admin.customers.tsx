@@ -1,3 +1,4 @@
+import { ownerHead } from "@/lib/owner-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
@@ -8,6 +9,7 @@ import { formatPrice } from "@/lib/catalog";
 import { groupCustomers } from "@/lib/admin/customers";
 
 export const Route = createFileRoute("/_authenticated/admin/customers")({
+  head: () => ownerHead("Customers", "View Optoline customer order histories."),
   component: Customers,
 });
 

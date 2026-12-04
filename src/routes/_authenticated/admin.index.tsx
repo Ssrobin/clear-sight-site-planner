@@ -1,3 +1,4 @@
+import { ownerHead } from "@/lib/owner-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Star, MessageCircle, Package, ShoppingCart } from "lucide-react";
@@ -5,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ownerHead("Overview", "Private Optoline owner overview."),
   component: Overview,
 });
 

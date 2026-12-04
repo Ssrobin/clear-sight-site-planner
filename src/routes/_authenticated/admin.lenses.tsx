@@ -1,3 +1,4 @@
+import { ownerHead } from "@/lib/owner-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
@@ -11,6 +12,7 @@ import { formatPrice, type LensOptionRow } from "@/lib/catalog";
 import { lensCode } from "@/lib/cart-math";
 
 export const Route = createFileRoute("/_authenticated/admin/lenses")({
+  head: () => ownerHead("Lens Options", "Manage Optoline lens choices and prices."),
   component: LensesPage,
 });
 

@@ -1,0 +1,3 @@
+export function ownerHead(title: string, description: string) {
+  return { meta: [{ title: `${title} — Optoline Owner` }, { name: "description", content: description }, { property: "og:title", content: `${title} — Optoline` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
+}
