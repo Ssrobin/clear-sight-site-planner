@@ -1,4 +1,4 @@
-# Optoline書き
+# Optoline
 
 Modern online optical shop for families and everyday wearers: glasses, lenses, customer accounts, order tracking, photographic virtual try-on, AI shopping help, owner chat and an owner dashboard.
 

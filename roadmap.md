@@ -22,9 +22,10 @@
 - [x] Stop further tests at user's request; no extra scans or browser runs
 
 ## External hosting continuation
-- [ ] Portable Node runtime and setup guide for Render, Koyeb and Railway
-- [ ] External AI defaults to Groq with Gemini/OpenRouter backups; Lovable fallback only on Lovable
-- [ ] Admin provider choice and encrypted keys work without a service-role key
-- [ ] Optional automatic Meta WhatsApp and Resend order confirmations
-- [ ] List required hosting environment variable names only; do not run tests
-- [ ] Write simple Roman Urdu step-by-step setup for Render, Koyeb and Railway, including Lovable-only limitations
+- [x] Portable Node runtime and setup guide for Render, Koyeb and Railway
+- [x] External AI defaults to Groq with Gemini/OpenRouter backups; Lovable fallback only on Lovable
+- [x] Admin provider choice and encrypted keys work without a service-role key
+- [x] Optional automatic Meta WhatsApp and Resend order confirmations
+- [x] List required hosting environment variable names only; do not run tests
+- [x] Write simple Roman Urdu step-by-step setup for Render, Koyeb and Railway, including Lovable-only limitations
+- [x] Move photographic try-on frames off the Lovable-only asset route

@@ -9,7 +9,7 @@ Yeh app Node server ke saath chalti hai. Static hosting ya sirf `vite preview` d
 | Shop, cart, checkout, orders, customer login, admin | Chalega, lekin wahi Lovable Cloud database/auth use hota rahega. Internet aur public backend env vars zaroori hain. |
 | Product photos aur prescriptions | Chalenge; photos private storage ke signed URLs se aati hain. |
 | Realistic try-on | Chalega. Browser camera ke liye HTTPS aur camera permission chahiye. Face model Google/MediaPipe CDN se load hota hai. |
-| Groq, Gemini, OpenRouter aur admin mein provider/key selection | Chalega开発. Groq default main hai; baqi external backups hain. |
+| Groq, Gemini, OpenRouter aur admin mein provider/key selection | Chalega. Groq default main hai; baqi external backups hain. |
 | Lovable AI backup | Sirf jahan `LOVABLE_API_KEY` maujood ho (Lovable). External hosting par yeh backup call nahi hota. |
 | Lovable Cloud database, auth aur storage | Ye managed services hain, app ke saath Render par move nahi hote. External app inhein secure public API se use karti hai. |
 | Automatic WhatsApp | Apne Meta Cloud API token, phone-number ID aur approved template se chalega. Lovable WhatsApp connector ki zaroorat nahi. |
@@ -29,7 +29,7 @@ Har hosting ke **Environment / Environment Variables** section mein ye values ad
 - `VITE_SUPABASE_URL` aur `SUPABASE_URL`: same backend URL.
 - `VITE_SUPABASE_PUBLISHABLE_KEY` aur `SUPABASE_PUBLISHABLE_KEY`: same publishable key.
 - `AI_KEYS_ENCRYPTION_SECRET`: ek strong random secret. Admin keys dono hostings par decrypt karne ke liye Lovable aur external host par **bilkul same** hona chahiye. Secure form ka Generate aur Copy use karein. Secret badalne ke baad admin mein AI keys dobara save karein.
-- `AI_PROVIDER`: Render/Koyeb/Railway par `groq` rakhein. Is variable ko hata dein to admin ka selected provider main ban jata hai.
+- `AI_PROVIDER`: optional forced override. Admin ki provider selection kaam karne ke liye isay unset chhorein; store ka current default Groq hai.
 - `GROQ_API_KEY`: Groq console ki key.
 - `GEMINI_API_KEY`: backup ke liye optional.
 - `OPENROUTER_API_KEY`: doosra backup, optional.
@@ -47,7 +47,7 @@ Har hosting ke **Environment / Environment Variables** section mein ye values ad
 3. **Build Command**: `bun install --frozen-lockfile && bun run build`
 4. **Start Command**: `node .output/server/index.mjs`
 5. **Health Check Path**: `/api/health`
-6. **Environment** mein upar wale variables add karein. `AI_PROVIDER=groq` rakhein.
+6. **Environment** mein upar wale variables add karein. Admin selection use karne ke liye `AI_PROVIDER` unset chhorein.
 7. **Manual Deploy → Deploy latest commit** karein.
 8. URL wahi rahega: `https://robin-i77s.onrender.com/`.
 
@@ -60,7 +60,7 @@ Repository ke `render.yaml` se **Blueprint / Infrastructure as Code** deploy kar
 1. Koyeb → **Create Service → GitHub** → repository select karein.
 2. Builder **Dockerfile** choose karein; repository root ka `Dockerfile` use hoga.
 3. Port `3000` aur health check `/api/health` rakhein.
-4. Environment mein basic variables aur `AI_PROVIDER=groq` add karein.
+4. Environment mein basic variables add karein. Admin selection use karne ke liye `AI_PROVIDER` unset chhorein.
 5. Deploy karein. Koyeb ka HTTPS URL camera try-on ke liye suitable hai.
 
 ## Step 5 — Railway
@@ -68,7 +68,7 @@ Repository ke `render.yaml` se **Blueprint / Infrastructure as Code** deploy kar
 1. Railway → **New Project → Deploy from GitHub Repo**.
 2. Service repository root ko point kare; Railway `Dockerfile` detect karega.
 3. **Settings → Deploy → Healthcheck Path**: `/api/health`.
-4. **Variables** mein basic variables aur `AI_PROVIDER=groq` add karein.
+4. **Variables** mein basic variables add karein. Admin selection use karne ke liye `AI_PROVIDER` unset chhorein.
 5. Public domain generate karein aur deploy karein. Railway `PORT` khud inject karta hai.
 
 ## Step 6 — Admin AI keys
@@ -77,7 +77,7 @@ Repository ke `render.yaml` se **Blueprint / Infrastructure as Code** deploy kar
 2. Admin → Site settings → AI assistant engine aur Provider API keys.
 3. Key save karein. Key encrypted database mein save hoti hai; UI kabhi value show nahi karti.
 4. Agar saved key ka encryption secret mismatch ho to app error dene ke bajaye `GROQ_API_KEY`, `GEMINI_API_KEY` ya `OPENROUTER_API_KEY` hosting variable par fallback karti hai.
-5. External par default order: Groq → Gemini → OpenRouter. `AI_PROVIDER` unset ho to admin selection pehle aata hai, phir backups.
+5. External par initial default order: Groq → Gemini → OpenRouter. Admin selection pehle aati hai, phir backups. `AI_PROVIDER` set ho to woh admin selection par forced override hai.
 6. Lovable par selected provider fail ho to Lovable AI backup hai. External par Lovable AI call nahi hoti.
 
 ## Step 7 — signup aur password-reset emails

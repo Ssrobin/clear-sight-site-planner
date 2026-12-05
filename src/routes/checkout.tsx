@@ -116,6 +116,14 @@ function Checkout() {
     }
     const r = res as { id: string; order_number: number; total: number; tracking_code: string };
     clear();
+    void fetch("/api/public/order-notifications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId: r.id, trackingCode: r.tracking_code }),
+      keepalive: true,
+    }).catch(() => {
+      // The success page retries; notifications never block a placed order.
+    });
     navigate({ to: "/order-success", search: { id: r.id, order: r.order_number, total: r.total, method, code: r.tracking_code } });
   };
 
