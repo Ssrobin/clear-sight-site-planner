@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: optoline
+    runtime: node
+    plan: free
+    buildCommand: bun install --frozen-lockfile && bun run build
+    startCommand: node .output/server/index.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: AI_PROVIDER
+        value: groq

@@ -57,6 +57,13 @@
       "when": 1796344133001,
       "tag": "0007_bind_private_uploads_and_published_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796454638490,
+      "tag": "0008_portable_ai_credentials_and_order_notifications",
+      "breakpoints": true
     }
   ]
 }

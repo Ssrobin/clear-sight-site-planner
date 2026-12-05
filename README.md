@@ -1,46 +1,28 @@
-# Clear Sight Site Planner
+# Optoline書き
 
-I need you to act as a professional website planner.
+Modern online optical shop for families and everyday wearers: glasses, lenses, customer accounts, order tracking, photographic virtual try-on, AI shopping help, owner chat and an owner dashboard.
 
-
-
-I want to create a modern [optics].
-
-
-
-Create a complete website sitemap.
-
-Include all essential pages and their subpages.
-
-Organize the pages in a clear hierarchy.
-
-Also suggest the main sections for each page.
-
-
-
-Target audience: ………….
-
-Design style: Modern and professional.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://clear-sight-site-planner.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e2184a6e-cf4b-4752-a042-2c48ab146e04).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Lovable site: https://optoline.lovable.app
+- External deployment example: https://robin-i77s.onrender.com/
+- **Render / Koyeb / Railway Roman Urdu setup:** [HOSTING-URDU.md](./HOSTING-URDU.md)
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+```sh
+bun install
+bun run dev
+```
+
+## Production Node server
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install --frozen-lockfile
+bun run build
+bun run start
 ```
+
+The server listens on `HOST` and `PORT` (default port 3000). A Docker deployment can use the included `Dockerfile`; health checks are available at `/api/health`.
+
+External hosting uses the same Lovable Cloud backend through publishable credentials. A service-role key is not required. External AI backups are Groq, Gemini and OpenRouter; Lovable AI is used only when its managed key is present.
+
+This project was built with [Lovable](https://lovable.dev).

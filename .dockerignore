@@ -1,0 +1,11 @@
+node_modules
+.output
+.git
+.jj
+.env
+.env.*
+!.env.example
+*.log
+.lovable
+.oj-cache
+coverage

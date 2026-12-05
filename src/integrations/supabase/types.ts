@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_internal_config: {
+        Row: {
+          access_hash: string
+          id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_hash: string
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          access_hash?: string
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_provider_credentials: {
         Row: {
           encrypted_key: string
@@ -170,6 +189,51 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      order_notifications: {
+        Row: {
+          attempts: number
+          channel: string
+          claimed_at: string
+          created_at: string
+          id: string
+          last_error: string | null
+          order_id: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          channel: string
+          claimed_at?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          order_id: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          channel?: string
+          claimed_at?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          order_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       orders: {
         Row: {
@@ -448,6 +512,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_order_notification: {
+        Args: { _channel: string; _order_id: string; _tracking_code: string }
+        Returns: Json
+      }
+      complete_order_notification: {
+        Args: {
+          _channel: string
+          _error: string
+          _order_id: string
+          _success: boolean
+          _tracking_code: string
+        }
+        Returns: undefined
+      }
       get_visitor_messages: {
         Args: { _conversation_id: string; _token: string }
         Returns: {
@@ -465,6 +543,12 @@ export type Database = {
         Returns: boolean
       }
       is_published_shop_image: { Args: { _path: string }; Returns: boolean }
+      owner_ai_credential_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          provider: string
+        }[]
+      }
       place_order: {
         Args: {
           _address: string
@@ -479,6 +563,19 @@ export type Database = {
           _transaction_ref: string
         }
         Returns: Json
+      }
+      read_ai_credential: {
+        Args: { _access_secret: string; _provider: string }
+        Returns: string
+      }
+      remove_ai_credential: { Args: { _provider: string }; Returns: undefined }
+      save_ai_credential: {
+        Args: {
+          _access_secret: string
+          _encrypted_key: string
+          _provider: string
+        }
+        Returns: undefined
       }
       send_visitor_message: {
         Args: { _conversation_id: string; _message: string; _token: string }

@@ -6,9 +6,11 @@ import { formatPrice, settingsQuery } from "@/lib/catalog";
 import { useQuery } from "@tanstack/react-query";
 import { whatsappOrderLink } from "@/lib/order-share";
 import { toast } from "sonner";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/order-success")({
   validateSearch: z.object({
+    id: z.string().uuid().optional(),
     order: z.coerce.number().optional(),
     total: z.coerce.number().optional(),
     method: z.string().optional(),
@@ -29,8 +31,18 @@ export const Route = createFileRoute("/order-success")({
 });
 
 function Success() {
-  const { order, total, method, code } = Route.useSearch();
+  const { id, order, total, method, code } = Route.useSearch();
   const { data } = useQuery(settingsQuery());
+  useEffect(() => {
+    if (!id || !code) return;
+    void fetch("/api/public/order-notifications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId: id, trackingCode: code }),
+    }).catch(() => {
+      // Notifications are optional; the placed order and tracking page still work.
+    });
+  }, [id, code]);
   const label = method === "jazzcash" ? "JazzCash" : method === "easypaisa" ? "Easypaisa" : "Cash on Delivery";
   const whatsapp = order && code && total !== undefined ? whatsappOrderLink(data?.settings?.whatsapp ?? "", order, code, total, label) : null;
   return (

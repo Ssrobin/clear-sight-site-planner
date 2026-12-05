@@ -113,7 +113,7 @@ function SettingsPage() {
       </section>
       <div className="mt-4 rounded-2xl border bg-card p-5">
         <Label>AI assistant engine</Label>
-        <p className="mt-1 text-xs text-muted-foreground">Pick which AI answers customers. If the chosen one fails or has no key, Lovable AI answers automatically.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Pick which AI answers customers. On Render, Koyeb or Railway, Groq, Gemini and OpenRouter back each other up. Lovable AI is a backup only on Lovable.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {AI_PROVIDERS.map((p) => (
             <label key={p.v} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${form.ai_provider === p.v ? "border-primary bg-accent" : ""}`}>

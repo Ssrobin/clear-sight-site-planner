@@ -20,3 +20,11 @@
 - [x] Storage writes bound to signed-in prescription owner; published product photos only for visitors
 - [x] Automatic WhatsApp sending deferred by user's narrowed request; only editable contact number requested now
 - [x] Stop further tests at user's request; no extra scans or browser runs
+
+## External hosting continuation
+- [ ] Portable Node runtime and setup guide for Render, Koyeb and Railway
+- [ ] External AI defaults to Groq with Gemini/OpenRouter backups; Lovable fallback only on Lovable
+- [ ] Admin provider choice and encrypted keys work without a service-role key
+- [ ] Optional automatic Meta WhatsApp and Resend order confirmations
+- [ ] List required hosting environment variable names only; do not run tests
+- [ ] Write simple Roman Urdu step-by-step setup for Render, Koyeb and Railway, including Lovable-only limitations

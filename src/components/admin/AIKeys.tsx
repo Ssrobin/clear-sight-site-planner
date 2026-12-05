@@ -44,6 +44,6 @@ export function AIKeys() {
         </div>;
       })}
     </div>
-    <p className="mt-3 text-xs text-muted-foreground">Lovable AI needs no key. Saved keys are never displayed.</p>
+    <p className="mt-3 text-xs text-muted-foreground">Lovable AI needs no key. Saved keys are never displayed. External hosting needs the same AI_KEYS_ENCRYPTION_SECRET; if a saved key cannot be decrypted, the hosting environment key is used.</p>
   </section>;
 }

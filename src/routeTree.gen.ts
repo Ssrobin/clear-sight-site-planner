@@ -24,6 +24,7 @@ import { Route as TryOnRouteImport } from './routes/try-on'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin.customers'
@@ -33,6 +34,7 @@ import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin.products'
 import { Route as AuthenticatedAdminReviewsRouteImport } from './routes/_authenticated/admin.reviews'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as ApiPublicOrderNotificationsRouteImport } from './routes/api/public/order-notifications'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -108,6 +110,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -160,6 +167,12 @@ const AuthenticatedAdminSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicOrderNotificationsRoute =
+  ApiPublicOrderNotificationsRouteImport.update({
+    id: '/api/public/order-notifications',
+    path: '/api/public/order-notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -176,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/api/health': typeof ApiHealthRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/lenses': typeof AuthenticatedAdminLensesRoute
@@ -184,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/order-notifications': typeof ApiPublicOrderNotificationsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -200,6 +215,7 @@ export interface FileRoutesByTo {
   '/try-on': typeof TryOnRoute
   '/account': typeof AuthenticatedAccountRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/health': typeof ApiHealthRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/lenses': typeof AuthenticatedAdminLensesRoute
@@ -208,6 +224,7 @@ export interface FileRoutesByTo {
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/order-notifications': typeof ApiPublicOrderNotificationsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -227,6 +244,7 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/api/chat': typeof ApiChatRoute
+  '/api/health': typeof ApiHealthRoute
   '/product/$id': typeof ProductIdRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/_authenticated/admin/lenses': typeof AuthenticatedAdminLensesRoute
@@ -235,6 +253,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
   '/_authenticated/admin/reviews': typeof AuthenticatedAdminReviewsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/order-notifications': typeof ApiPublicOrderNotificationsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -254,6 +273,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/api/chat'
+    | '/api/health'
     | '/product/$id'
     | '/admin/customers'
     | '/admin/lenses'
@@ -262,6 +282,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/reviews'
     | '/admin/settings'
+    | '/api/public/order-notifications'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -278,6 +299,7 @@ export interface FileRouteTypes {
     | '/try-on'
     | '/account'
     | '/api/chat'
+    | '/api/health'
     | '/product/$id'
     | '/admin/customers'
     | '/admin/lenses'
@@ -286,6 +308,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/reviews'
     | '/admin/settings'
+    | '/api/public/order-notifications'
     | '/admin'
   id:
     | '__root__'
@@ -304,6 +327,7 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/api/chat'
+    | '/api/health'
     | '/product/$id'
     | '/_authenticated/admin/customers'
     | '/_authenticated/admin/lenses'
@@ -312,6 +336,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/products'
     | '/_authenticated/admin/reviews'
     | '/_authenticated/admin/settings'
+    | '/api/public/order-notifications'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -329,7 +354,9 @@ export interface RootRouteChildren {
   TrackRoute: typeof TrackRoute
   TryOnRoute: typeof TryOnRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ProductIdRoute: typeof ProductIdRoute
+  ApiPublicOrderNotificationsRoute: typeof ApiPublicOrderNotificationsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -439,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -502,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/order-notifications': {
+      id: '/api/public/order-notifications'
+      path: '/api/public/order-notifications'
+      fullPath: '/api/public/order-notifications'
+      preLoaderRoute: typeof ApiPublicOrderNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -557,7 +598,9 @@ const rootRouteChildren: RootRouteChildren = {
   TrackRoute: TrackRoute,
   TryOnRoute: TryOnRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ProductIdRoute: ProductIdRoute,
+  ApiPublicOrderNotificationsRoute: ApiPublicOrderNotificationsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -114,9 +114,9 @@ function Checkout() {
       toast.error(error?.message ?? "Could not place order");
       return;
     }
-    const r = res as { order_number: number; total: number; tracking_code: string };
+    const r = res as { id: string; order_number: number; total: number; tracking_code: string };
     clear();
-    navigate({ to: "/order-success", search: { order: r.order_number, total: r.total, method, code: r.tracking_code } });
+    navigate({ to: "/order-success", search: { id: r.id, order: r.order_number, total: r.total, method, code: r.tracking_code } });
   };
 
   const methods: { v: Method; label: string; icon: typeof Banknote; sub: string }[] = [
